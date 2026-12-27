@@ -21,7 +21,7 @@
 	<key>CFBundleVersion</key>
 	<string>${APP_VERSION}</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>${QL_MIN_OS}</string>
+	<string>${APP_MIN_OS}</string>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionAttributes</key>

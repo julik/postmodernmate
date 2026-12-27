@@ -1,7 +1,5 @@
 # Quick Look extensions (TextMate.app/Contents/PlugIns): syntax highlighted
 # previews and thumbnails of text files, using TextMate’s bundles and theme.
-# Data-based previews (QLPreviewProvider) need macOS 12; on older systems the
-# extensions are not loaded and Quick Look shows its own previews.
 
 # Highlighting shared by both extensions
 target "QuickLookHighlight" {
@@ -16,12 +14,10 @@ target "QuickLookHighlight" {
 }
 
 target "QuickLookPreview" "QuickLookThumbnail" {
-	set     QL_MIN_OS        "12.0"
 	capture TEXTMATE_VERSION "bin/app_version"
 
-	# Compiled for APP_MIN_OS (the precompiled prelude is shared), the classes are API_AVAILABLE(macos(12.0))
-	add LN_FLAGS    "-mmacosx-version-min=${QL_MIN_OS} -e _NSExtensionMain"
-	add PLIST_FLAGS "-dAPP_VERSION='${TEXTMATE_VERSION}' -dQL_MIN_OS='${QL_MIN_OS}'"
+	add LN_FLAGS    "-e _NSExtensionMain"
+	add PLIST_FLAGS "-dAPP_VERSION='${TEXTMATE_VERSION}'"
 
 	# Extensions must be sandboxed, see Entitlements.plist for what they may read
 	add CS_FLAGS    "--entitlements '${dir}/Entitlements.plist'"
