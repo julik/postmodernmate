@@ -1,0 +1,111 @@
+#!/bin/bash
+# Check that a built PostmodernMate.app can be installed and run next to
+# TextMate.app: it has its own names everywhere, defines none of TextMate’s
+# file types, and nothing in it refers to TextMate’s files, socket or bundle
+# identifier.
+#
+# Usage: check_identity path/to/PostmodernMate.app
+#
+# ‘ninja TextMate/check_identity’ runs this, as does ‘ninja test’.
+#
+# What the apps share on purpose, for compatibility: the file types
+# (com.macromates.textmate.*, lowercase), the extended attributes on files
+# (com.macromates.selectionRange etc.), TM_* variables and .tm_properties.
+
+set -uo pipefail
+
+if [ $# -ne 1 ]; then
+	echo >&2 "usage: check_identity path/to/PostmodernMate.app"
+	exit 2
+fi
+
+app=$1
+if [ ! -d "$app/Contents" ]; then
+	echo >&2 "check_identity: no app at ‘${app}’"
+	exit 1
+fi
+name=PostmodernMate
+identifier=com.stanquette.PostmodernMate
+errors=0
+
+error () {
+	errors=$((errors + 1))
+	echo >&2 "check_identity: $*"
+}
+
+expect () { # «what» «expected» «actual»
+	[ "$2" = "$3" ] || error "$1 is ‘$3’, expected ‘$2’"
+}
+
+info () { # «key path» «file»: prints nothing if there is no such key (plutil prints its errors to stdout)
+	local value
+	value=$(plutil -extract "$1" raw -o - "$2" 2>/dev/null) && printf '%s\n' "$value"
+}
+
+# =========
+# = Names =
+# =========
+
+plist="$app/Contents/Info.plist"
+expect 'Application'        "$name.app"   "$(basename "$app")"
+expect 'CFBundleIdentifier' "$identifier" "$(info CFBundleIdentifier "$plist")"
+expect 'CFBundleName'       "$name"       "$(info CFBundleName "$plist")"
+expect 'CFBundleExecutable' "$name"       "$(info CFBundleExecutable "$plist")"
+expect 'URL scheme'         pmate         "$(info CFBundleURLTypes.0.CFBundleURLSchemes.0 "$plist")"
+expect 'Signing identifier' "$identifier" "$(codesign -dv "$app" 2>&1 | sed -n 's/^Identifier=//p')"
+
+[ -x "$app/Contents/MacOS/pmate" ]  || error "no pmate in Contents/MacOS"
+[ ! -e "$app/Contents/MacOS/mate" ] || error "Contents/MacOS/mate should be called pmate"
+
+for kind in QuickLookPreview QuickLookThumbnail; do
+	appex="$app/Contents/PlugIns/$kind.appex"
+	expect "$kind identifier" "$identifier.$kind" "$(info CFBundleIdentifier "$appex/Contents/Info.plist")"
+	codesign -d --entitlements - --xml "$appex" 2>/dev/null | grep -qF "/Library/Application Support/$name/" || error "$kind may not read this app’s support folder"
+done
+
+# ==============
+# = File types =
+# ==============
+
+[ -z "$(info UTExportedTypeDeclarations "$plist")" ] || error "exports file types: they are TextMate’s, import them"
+types=$(info CFBundleDocumentTypes "$plist") # the number of them
+for ((i = 0; i < ${types:-0}; i++)); do
+	expect "LSHandlerRank of document type $i" Alternate "$(info "CFBundleDocumentTypes.$i.LSHandlerRank" "$plist")"
+done
+[ "${types:-0}" -gt 0 ] || error "opens no document types"
+
+# ==========================
+# = References to TextMate =
+# ==========================
+
+# Ignored, as it is never used at runtime: the changelog, authors’
+# own paths recorded in macros and snippets, test code, search paths that do not exist in any version
+# since 2.0, and comments. (Ruby because macOS’s grep takes minutes for this.)
+found=$(mktemp -t check_identity)
+trap 'rm -f "$found"' EXIT
+ruby - "$app/Contents" >"$found" <<'RUBY' || error "could not scan the app"
+patterns = %r{com\.macromates\.TextMate|com\.macromates\.auth_server|Application Support/TextMate|/tmp/textmate-|tell app(?:lication)? "TextMate"|open -a TextMate}n
+ignored  = %r{/Resources/About/|/Makefile:|/generate/generate\.rb:|<string>/Users/|ENV\['TM_BUNDLE_SUPPORT'\] = |Application Support/TextMate/Support/lib|: *#}n
+
+Dir.glob(File.join(ARGV[0], '**', '*'), File::FNM_DOTMATCH).each do |path|
+  next unless File.file?(path) && !File.symlink?(path)
+  data = File.binread(path)
+  data.scan(patterns) do
+    match = $~
+    from  = [ (data.rindex(/[\n\0]/n, match.begin(0)) || -1) + 1, match.begin(0) - 100 ].max
+    to    = [ data.index(/[\n\0]/n, match.end(0)) || data.size, match.end(0) + 100 ].min
+    line  = "#{path.delete_prefix(ARGV[0])}:".b + data[from...to]
+    puts line unless line.match?(ignored)
+  end
+end
+RUBY
+if [ -s "$found" ]; then
+	error "refers to TextMate:"
+	LC_ALL=C sed 's/^/	/' "$found" >&2
+fi
+
+if [ $errors -ne 0 ]; then
+	echo >&2 "check_identity: $errors error(s) in ‘${app}’"
+	exit 1
+fi
+echo "check_identity: OK ($identifier)"

@@ -27,7 +27,7 @@ fi
 # (bash_init.sh adds Bundle Support’s lib, commands add theirs).
 #
 # GEM_HOME is not pointed elsewhere here: the embedded Ruby itself knows to
-# use ~/Library/Application Support/TextMate/Ruby for gems instead of the
+# use ~/Library/Application Support/PostmodernMate/Ruby for gems instead of the
 # app bundle or ~/.gem (rubygems/defaults/operating_system.rb, written by
 # bin/build_ruby in the TextMate repository).
 for name in RUBYOPT RUBYLIB RUBYPATH \

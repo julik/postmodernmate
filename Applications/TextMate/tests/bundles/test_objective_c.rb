@@ -328,7 +328,7 @@ class TestObjectiveCBundle < Minitest::Test
     assert_redirect "#{@docs.url}/documentation/appkit/nsview", out, status, err
     assert_equal [ '/tutorials/data/index/appkit' ], docs_requests # framework from CocoaClassesWithFramework
     assert_match(/\ATextMate-Objective-C\//, @docs.requests.first.headers['user-agent'])
-    assert File.exist?(File.join(@dir, 'Library/Caches/com.macromates.TextMate/AppleDocumentation/appkit.tsv'))
+    assert File.exist?(File.join(@dir, 'Library/Caches/com.stanquette.PostmodernMate/AppleDocumentation/appkit.tsv'))
 
     # Cached: no new requests.
     out, err, status = run_command('Lookup Cocoa Class.plist', env: docs_env('TM_SELECTED_TEXT' => 'NSControl'))
@@ -358,7 +358,7 @@ class TestObjectiveCBundle < Minitest::Test
   def test_documentation_uses_stale_cache_when_offline
     start_docs_server
     run_command('Lookup Cocoa Class.plist', env: docs_env('TM_CURRENT_WORD' => 'NSView'))
-    cache = File.join(@dir, 'Library/Caches/com.macromates.TextMate/AppleDocumentation/appkit.tsv')
+    cache = File.join(@dir, 'Library/Caches/com.stanquette.PostmodernMate/AppleDocumentation/appkit.tsv')
     File.utime(Time.now - 30 * 86400, Time.now - 30 * 86400, cache)
     @docs.stop
     start_docs_server(status: 503)

@@ -8,8 +8,8 @@
 	<string>#!/usr/bin/env bash
 [[ -f "${TM_SUPPORT_PATH}/lib/bash_init.sh" ]] &amp;&amp; . "${TM_SUPPORT_PATH}/lib/bash_init.sh"
 
-file=$(osascript &lt;&lt;"APPLESCRIPT"
-tell app "TextMate"
+file=$(osascript &lt;&lt;APPLESCRIPT
+tell application id "$TM_APP_IDENTIFIER"
   try
     set theFile to choose file
     set the result to POSIX path of theFile

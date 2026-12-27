@@ -6,7 +6,7 @@ static size_t const kMaxMessageSize = 256 << 20;
 
 static os_log_t ipc_log ()
 {
-	static os_log_t log = os_log_create("com.macromates.TextMate", "ipc");
+	static os_log_t log = os_log_create(APP_IDENTIFIER, "ipc");
 	return log;
 }
 
@@ -91,7 +91,7 @@ namespace
 	{
 		server_connection_t (int fd, std::function<void(ipc::connection_ptr, id)> const& handler) : _fd(fd), _handler(handler)
 		{
-			_queue = dispatch_queue_create("com.macromates.TextMate.ipc.connection", DISPATCH_QUEUE_SERIAL);
+			_queue = dispatch_queue_create(APP_IDENTIFIER ".ipc.connection", DISPATCH_QUEUE_SERIAL);
 		}
 
 		~server_connection_t ()
@@ -239,7 +239,7 @@ namespace ipc
 	{
 		listener_t (int fd, std::function<void(connection_ptr, id)> const& handler)
 		{
-			_queue  = dispatch_queue_create("com.macromates.TextMate.ipc.server", DISPATCH_QUEUE_SERIAL);
+			_queue  = dispatch_queue_create(APP_IDENTIFIER ".ipc.server", DISPATCH_QUEUE_SERIAL);
 			_source = dispatch_source_create(DISPATCH_SOURCE_TYPE_READ, fd, 0, _queue);
 
 			auto handlerCopy = handler;

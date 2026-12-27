@@ -217,7 +217,7 @@ body = <<-HTML
 
 <h2><a name="conf">Configuration Options</a></h2>
  
- <p>These shell variables allow you to tweak the behavior of the certain commands if need be. The default values should make sense for normal use. Learn <a href="help:anchor='static_variables'%20bookID='TextMate%20Help'">how to set these variables</a>.</p>
+ <p>These shell variables allow you to tweak the behavior of the certain commands if need be. The default values should make sense for normal use. Learn <a href="help:anchor='static_variables'%20bookID='PostmodernMate%20Help'">how to set these variables</a>.</p>
  
  <dl>
 	<dt><a name="tm_hg">$TM_HG</a></dt>

@@ -26,7 +26,7 @@ namespace license
 		auto const cfAccount = cf::wrap(key);
 
 		CFTypeRef keys[] = { kSecReturnData, kSecClass,                kSecAttrService,   kSecAttrDescription,  kSecAttrAccount };
-		CFTypeRef vals[] = { kCFBooleanTrue, kSecClassGenericPassword, CFSTR("TextMate"), CFSTR("license key"), cfAccount       };
+		CFTypeRef vals[] = { kCFBooleanTrue, kSecClassGenericPassword, CFSTR(APP_NAME), CFSTR("license key"), cfAccount       };
 
 		if(CFDictionaryRef query = CFDictionaryCreate(kCFAllocatorDefault, keys, vals, sizeofA(keys), &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks))
 		{
@@ -53,7 +53,7 @@ namespace license
 		std::vector<std::string> res;
 
 		CFTypeRef keys[] = { kSecMatchLimit,    kSecReturnAttributes, kSecClass,                kSecAttrService,   kSecAttrDescription  };
-		CFTypeRef vals[] = { kSecMatchLimitAll, kCFBooleanTrue,       kSecClassGenericPassword, CFSTR("TextMate"), CFSTR("license key") };
+		CFTypeRef vals[] = { kSecMatchLimitAll, kCFBooleanTrue,       kSecClassGenericPassword, CFSTR(APP_NAME), CFSTR("license key") };
 
 		if(CFDictionaryRef query = CFDictionaryCreate(kCFAllocatorDefault, keys, vals, sizeofA(keys), &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks))
 		{
@@ -94,7 +94,7 @@ namespace license
 		{
 			auto const cfKey = cf::wrap(key);
 			CFTypeRef keys[] = { kSecClass,                kSecAttrService,   kSecAttrDescription,  kSecAttrLabel,             kSecAttrComment,                kSecAttrAccount, kSecValueData };
-			CFTypeRef vals[] = { kSecClassGenericPassword, CFSTR("TextMate"), CFSTR("license key"), CFSTR("TextMate license"), CFSTR("Keep prying eyes away"), cfKey,           cfData        };
+			CFTypeRef vals[] = { kSecClassGenericPassword, CFSTR(APP_NAME), CFSTR("license key"), CFSTR(APP_NAME " license"), CFSTR("Keep prying eyes away"), cfKey,           cfData        };
 
 			if(CFDictionaryRef createDict = CFDictionaryCreate(kCFAllocatorDefault, keys, vals, sizeofA(keys), &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks))
 			{
@@ -106,7 +106,7 @@ namespace license
 				else if(status == errKCDuplicateItem)
 				{
 					CFTypeRef queryKeys[] = { kSecClass,                kSecAttrService,   kSecAttrDescription,  kSecAttrAccount };
-					CFTypeRef queryVals[] = { kSecClassGenericPassword, CFSTR("TextMate"), CFSTR("license key"), cfKey           };
+					CFTypeRef queryVals[] = { kSecClassGenericPassword, CFSTR(APP_NAME), CFSTR("license key"), cfKey           };
 					if(CFDictionaryRef queryDict = CFDictionaryCreate(kCFAllocatorDefault, queryKeys, queryVals, sizeofA(queryKeys), &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks))
 					{
 						CFTypeRef updateKeys[] = { kSecValueData };

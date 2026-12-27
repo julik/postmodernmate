@@ -5,7 +5,7 @@
 # developer.apple.com/documentation (https://developer.apple.com/tutorials/data/index/«framework»,
 # DocC’s RenderIndex format), which list every symbol of a framework with its
 # Objective-C name and documentation path. Indexes are cached for a week in
-# ~/Library/Caches/com.macromates.TextMate/AppleDocumentation. Symbols that
+# ~/Library/Caches/com.stanquette.PostmodernMate/AppleDocumentation. Symbols that
 # are not found open developer.apple.com’s search. Man pages and the C++
 # standard library (cppreference.com) are looked up as well.
 #
@@ -22,7 +22,7 @@ require 'zlib'
 
 module AppleDocumentation
   BASE_URL   = (ENV['TM_APPLE_DOCUMENTATION_URL'] || 'https://developer.apple.com').chomp('/')
-  CACHE_DIR  = File.expand_path('~/Library/Caches/com.macromates.TextMate/AppleDocumentation')
+  CACHE_DIR  = File.expand_path('~/Library/Caches/com.stanquette.PostmodernMate/AppleDocumentation')
   CACHE_TIME = 7 * 24 * 60 * 60
   USER_AGENT = 'TextMate-Objective-C/2.0 (https://macromates.com/)'
 

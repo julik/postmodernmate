@@ -5,8 +5,12 @@
 - (id)performDefaultImplementation
 {
 	NSString* urlString = [self directParameter];
-	if([urlString hasPrefix:@"txmt:"] && ![urlString hasPrefix:@"txmt://"])
-		urlString = [@"txmt://" stringByAppendingString:[urlString substringFromIndex:5]];
+	for(NSString* scheme in @[ @"pmate", @"txmt" ])
+	{
+		NSString* prefix = [scheme stringByAppendingString:@":"];
+		if([urlString hasPrefix:prefix] && ![urlString hasPrefix:[prefix stringByAppendingString:@"//"]])
+			urlString = [NSString stringWithFormat:@"%@//%@", prefix, [urlString substringFromIndex:prefix.length]];
+	}
 	[NSApp sendAction:@selector(handleTxMtURL:) to:nil from:[NSURL URLWithString:urlString]];
 	return nil;
 }

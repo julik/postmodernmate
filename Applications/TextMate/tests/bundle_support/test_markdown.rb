@@ -136,6 +136,6 @@ class TestMarkdown < Minitest::Test
     assert_includes html, %Q{<hr />\n<h1><a id='sect_1' href='javascript:goTo(&quot;sect_0&quot;)' style='text-decoration:none' class='uplink'>1 Intro</a></h1>\n}
     assert_includes html, %Q{<h2><a id='sect_1.1' href='javascript:goTo(&quot;sect_0&quot;)' style='text-decoration:none' class='uplink'>1.1 Second <code>part</code></a></h2>\n}
     # [text](?anchor) opens TextMate’s help book; local anchors scroll; smart punctuation
-    assert_includes html, %Q{<p>See <a href="help:anchor=&#x27;bundles&#x27;%20bookID=&#x27;TextMate%20Help&#x27;">Bundles</a> and the <a href='javascript:goTo(&quot;sect_1.1&quot;)'>next section</a> – “quoted”.</p>}
+    assert_includes html, %Q{<p>See <a href="help:anchor=&#x27;bundles&#x27;%20bookID=&#x27;PostmodernMate%20Help&#x27;">Bundles</a> and the <a href='javascript:goTo(&quot;sect_1.1&quot;)'>next section</a> – “quoted”.</p>}
   end
 end

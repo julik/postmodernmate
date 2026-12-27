@@ -1,6 +1,8 @@
-Title: About TextMate
+Title: About PostmodernMate
 
-## TextMate version <script>document.write(TextMate.version)</script>
+## PostmodernMate version <script>document.write(TextMate.version)</script>
+
+A personal fork of [TextMate](https://github.com/textmate/textmate), not affiliated with or endorsed by MacroMates. Please do not send them questions about this version. The links below are about TextMate itself.
 
 The manual is a work in progress and can be found at <https://macromates.com/textmate/manual/>. The MacroMates Blog has a [TextMate 2 category](https://blog.macromates.com/categories/textmate-2/).
 

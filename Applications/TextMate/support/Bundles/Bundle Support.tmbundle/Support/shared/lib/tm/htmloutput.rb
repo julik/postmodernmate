@@ -107,7 +107,7 @@ module TextMate
 
         paths = ENV['TM_THEME_PATH'].to_s.split(/:/)
         paths << "#{ENV['TM_BUNDLE_SUPPORT']}/css" if ENV.has_key? 'TM_BUNDLE_SUPPORT'
-        paths << "#{ENV['HOME']}/Library/Application Support/TextMate/Themes/Webpreview"
+        paths << "#{ENV['HOME']}/Library/Application Support/PostmodernMate/Themes/Webpreview"
 
         paths.each do |path|
           Dir.foreach(path) do |file|
@@ -134,7 +134,7 @@ module TextMate
       end
 
       def saved_theme
-        res = %x{ defaults 2>/dev/null read com.macromates.textmate.webpreview SelectedTheme }.chomp
+        res = %x{ defaults 2>/dev/null read com.stanquette.PostmodernMate.webpreview SelectedTheme }.chomp
         $? == 0 ? res : 'plain'
       end
     end

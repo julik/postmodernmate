@@ -3,21 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>${TARGET_NAME}</string>
+	<string>${APP_NAME}</string>
 	<key>CFBundleShortVersionString</key>
 	<string>${APP_VERSION}</string>
 	<key>CFBundleVersion</key>
 	<string>${APP_VERSION}</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.macromates.${TARGET_NAME}</string>
+	<string>${APP_IDENTIFIER}</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>English</string>
 	<key>CFBundleExecutable</key>
-	<string>${TARGET_NAME}</string>
+	<string>${APP_NAME}</string>
 	<key>CFBundleHelpBookFolder</key>
-	<string>${TARGET_NAME} Help</string>
+	<string>TextMate Help</string>
 	<key>CFBundleHelpBookName</key>
-	<string>${TARGET_NAME} 2 Help</string>
+	<string>${APP_NAME} Help</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIconName</key>
@@ -40,7 +40,7 @@
 		<true/>
 	</dict>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>TextMate uses Apple events to send text back to the application from which “Edit in TextMate” was invoked, and for bundle commands that control other applications, for example to run a script in Terminal or iTerm2, or to reload the page in a browser.</string>
+	<string>${APP_NAME} uses Apple events to send text back to the application from which “Edit in ${APP_NAME}” was invoked, and for bundle commands that control other applications, for example to run a script in Terminal or iTerm2, or to reload the page in a browser.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Your email address is used as a default contact address when you create a new bundle. This can be changed in the bundle editor after the bundle has been created.</string>
 	<key>NSMainNibFile</key>
@@ -53,10 +53,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>TextMate URL</string>
+			<string>${APP_NAME} URL</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>txmt</string>
+				<string>pmate</string>
 			</array>
 		</dict>
 	</array>
@@ -1116,6 +1116,7 @@
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>org.yaml.yaml</string>
+				<string>public.yaml</string>
 			</array>
 		</dict>
 		<dict>
@@ -1124,7 +1125,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.snippet</string>
@@ -1136,7 +1137,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.macro</string>
@@ -1148,7 +1149,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.language</string>
@@ -1160,7 +1161,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.preferences</string>
@@ -1172,7 +1173,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.command</string>
@@ -1184,7 +1185,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.drag-command</string>
@@ -1196,7 +1197,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.theme</string>
@@ -1208,7 +1209,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.release-notes</string>
@@ -1220,7 +1221,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.bundle</string>
@@ -1232,7 +1233,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
-			<string>Owner</string>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>com.macromates.textmate.plugin</string>
@@ -1249,6 +1250,8 @@
 			<string>Text document</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 		</dict>
 		<dict>
 			<key>CFBundleTypeExtensions</key>
@@ -1272,6 +1275,8 @@
 			<string>Source</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 		</dict>
 		<dict>
 			<key>CFBundleTypeExtensions</key>
@@ -1309,6 +1314,8 @@
 			<string>Document</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 		</dict>
 		<dict>
 			<key>CFBundleTypeIconFile</key>
@@ -1321,6 +1328,8 @@
 			</array>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.data</string>
@@ -1329,6 +1338,8 @@
 		<dict>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
 			<key>LSItemContentTypes</key>
 			<array>
 				<string>public.directory</string>
@@ -3342,9 +3353,6 @@
 				</array>
 			</dict>
 		</dict>
-	</array>
-	<key>UTExportedTypeDeclarations</key>
-	<array>
 		<dict>
 			<key>UTTypeConformsTo</key>
 			<array>

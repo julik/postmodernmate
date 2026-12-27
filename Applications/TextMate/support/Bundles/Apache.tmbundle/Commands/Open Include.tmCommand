@@ -21,7 +21,7 @@ unless include_path =~ /^\//
 end
 	
 if File.exist?(include_path)
-   `open -a TextMate "#{include_path}"`
+   system(ENV['TM_MATE'], include_path)
 else
     TextMate.exit_show_tool_tip( "Include file could not be located." )
 end

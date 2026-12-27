@@ -64,7 +64,7 @@ static NSData* Digest (NSString* someString)
 		_segmentLabels    = @[ @"About", @"Changes", @"Bundles", @"Registration", @"Legal", @"Contributions" ];
 		_segmentedControl = [NSSegmentedControl segmentedControlWithLabels:_segmentLabels trackingMode:NSSegmentSwitchTrackingSelectOne target:self action:@selector(takeSelectedSegmentFrom:)];
 
-		self.toolbar = [[NSToolbar alloc] initWithIdentifier:@"About TextMate"];
+		self.toolbar = [[NSToolbar alloc] initWithIdentifier:@"About " APP_NAME];
 		[self.toolbar setAllowsUserCustomization:NO];
 		[self.toolbar setDisplayMode:NSToolbarDisplayModeIconOnly];
 		[self.toolbar setDelegate:self];

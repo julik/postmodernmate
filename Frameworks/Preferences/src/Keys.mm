@@ -27,7 +27,7 @@ static NSDictionary* default_settings ()
 		kUserDefaultsDisableBundleUpdatesKey:    @NO,
 		kUserDefaultsDisableRMateServerKey:      @NO,
 		kUserDefaultsRMateServerListenKey:       kRMateServerListenLocalhost,
-		kUserDefaultsRMateServerPortKey:         @"52698",
+		kUserDefaultsRMateServerPortKey:         @"52699", // TextMate’s is 52698
 		kUserDefaultsLicenseOwnerKey:            NSFullUserName(),
 		kUserDefaultsLineNumbersKey:             @YES,
 		kUserDefaultsCrashReportsContactInfoKey: NSFullUserName() ?: @"Anonymous",

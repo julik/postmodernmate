@@ -316,7 +316,7 @@ class << Gem
   remove_method :user_dir, :default_user_install # no ‘method redefined’ warnings with -w
 
   def user_dir
-    File.join(Gem.user_home, 'Library', 'Application Support', 'TextMate', 'Ruby', RbConfig::CONFIG['ruby_version'])
+    File.join(Gem.user_home, 'Library', 'Application Support', 'PostmodernMate', 'Ruby', RbConfig::CONFIG['ruby_version'])
   end
 
   def default_user_install

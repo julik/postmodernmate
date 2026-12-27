@@ -9,7 +9,7 @@
   echo "// If the webserver process does not have permission to access"
   echo "// the included file, you can replace"
   echo "// ‘${TM_BUNDLE_SUPPORT%Bundles*}’ with"
-  echo "// ‘$(find_app TextMate.app)/Contents/SharedSupport/’."
+  echo "// ‘$TM_APP_PATH/Contents/SharedSupport/’."
 fi`
 @include_once '$TM_BUNDLE_SUPPORT/textmate.php';
 </string>

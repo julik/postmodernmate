@@ -14,7 +14,7 @@
 #import <theme/theme.h>
 #import <OakFoundation/NSString Additions.h>
 
-static os_log_t const kLog = os_log_create("com.macromates.TextMate.QuickLook", "Highlight");
+static os_log_t const kLog = os_log_create(APP_IDENTIFIER ".QuickLook", "Highlight");
 
 // The extensions are sandboxed: reading from ~/Library relies on the
 // read-only temporary exceptions in Entitlements.plist.
@@ -29,14 +29,14 @@ void QLInitialize ()
 
 		NSBundle* appBundle = [NSBundle bundleWithURL:appURL];
 		settings_t::set_default_settings_path(to_s([appBundle pathForResource:@"Default" ofType:@"tmProperties"]));
-		settings_t::set_global_settings_path(path::join(path::home(), "Library/Application Support/TextMate/Global.tmProperties"));
+		settings_t::set_global_settings_path(path::join(path::home(), "Library/Application Support/" APP_NAME "/Global.tmProperties"));
 
 		std::vector<std::string> paths;
 		for(auto path : bundles::locations()) // includes the app’s SharedSupport, via oak::application_t::path()
 			paths.push_back(path::join(path, "Bundles"));
 
 		plist::cache_t cache;
-		cache.load_capnp(path::join(path::home(), "Library/Caches/com.macromates.TextMate/BundlesIndex.binary"));
+		cache.load_capnp(path::join(path::home(), "Library/Caches/" APP_IDENTIFIER "/BundlesIndex.binary"));
 
 		auto index = create_bundle_index(paths, cache);
 		bundles::set_index(index.first, index.second);
@@ -46,7 +46,7 @@ void QLInitialize ()
 
 NSString* QLThemeUUIDForAppearance (NSAppearance* appearance)
 {
-	NSUserDefaults* userDefaults = [[NSUserDefaults alloc] initWithSuiteName:@"com.macromates.TextMate"];
+	NSUserDefaults* userDefaults = [[NSUserDefaults alloc] initWithSuiteName:@APP_IDENTIFIER];
 	NSString* themeAppearance = [userDefaults stringForKey:@"themeAppearance"];
 
 	BOOL darkMode = [themeAppearance isEqualToString:@"dark"];

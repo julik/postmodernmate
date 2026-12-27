@@ -137,7 +137,7 @@ class TestPHPBundle < Minitest::Test
     out, err, status = run_item('Commands/Validate syntax.plist', stdin: "<?php\nfoo(\n", env: { 'TM_PHP' => php })
     assert status.success?, err
     assert_equal "Running syntax check with PHP 8.4.1 (cli)…\nPHP Parse error:  syntax error, unexpected end of file  on line 3\n", out
-    assert_equal "txmt://open?line=3&column=1\n", File.read(File.join(@dir, 'open.log'))
+    assert_equal "pmate://open?line=3&column=1\n", File.read(File.join(@dir, 'open.log'))
   end
 
   def test_run_php

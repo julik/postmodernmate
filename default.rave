@@ -1,3 +1,9 @@
+# What makes this a different app from TextMate, so both can be installed and
+# run side by side. Code gets these as string literals, plists as ${…}. The few
+# other places that repeat them are covered by bin/check_identity.
+set APP_NAME       "PostmodernMate"
+set APP_IDENTIFIER "com.stanquette.PostmodernMate"
+
 set APP_MIN_OS    "15.0"
 # Code signing identity: ad-hoc unless TM_CS_IDENTITY is set (bin/release sets
 # it to a Developer ID). ‘set CS_IDENTITY …’ in local.rave also overrides it.
@@ -12,6 +18,7 @@ add FLAGS         "-funsigned-char"
 add FLAGS         "-Wall -Wwrite-strings -Wformat -Winit-self -Wmissing-include-dirs"
 add FLAGS         "-Wno-parentheses -Wno-sign-compare -Wno-switch -Wno-c99-designator"
 add FLAGS         "-D'NULL_STR=\"\\uFFFF\"' -D'REST_API=\"https://api.textmate.org\"'"
+add FLAGS         "-D'APP_NAME=\"${APP_NAME}\"' -D'APP_IDENTIFIER=\"${APP_IDENTIFIER}\"'"
 add FLAGS         "-IShared/include"
 add FLAGS         "-Ivendor/capnp/vendor/src -DCAPNP_LITE=1"
 add FLAGS         "-mmacosx-version-min=${APP_MIN_OS}"
@@ -25,7 +32,7 @@ add AC_FLAGS      "--minimum-deployment-target=${APP_MIN_OS} --platform=macosx"
 
 set CS_FLAGS      "--force --options runtime"
 
-set PLIST_FLAGS   "-dTARGET_NAME='${target}' -dAPP_MIN_OS='${APP_MIN_OS}'"
+set PLIST_FLAGS   "-dTARGET_NAME='${target}' -dAPP_NAME='${APP_NAME}' -dAPP_IDENTIFIER='${APP_IDENTIFIER}' -dAPP_MIN_OS='${APP_MIN_OS}'"
 
 prelude Shared/PCH/prelude.*
 libraries c++

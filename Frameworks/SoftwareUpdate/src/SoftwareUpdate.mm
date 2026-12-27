@@ -105,7 +105,7 @@ static NSArray<NSString*>* const kUserDefaultsLegacySoftwareUpdateKeys = @[
 	{
 		NSAlert* alert = [[NSAlert alloc] init];
 		alert.messageText     = @"Software Update Unavailable";
-		alert.informativeText = @"This build of TextMate cannot update itself. Releases are available on GitHub.";
+		alert.informativeText = @"This build of " APP_NAME " cannot update itself. Build a newer version from source.";
 		[alert addButtonWithTitle:@"OK"];
 		[alert runModal];
 	}

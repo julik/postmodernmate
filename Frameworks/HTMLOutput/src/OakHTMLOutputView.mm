@@ -355,7 +355,8 @@
 
 - (void)openExternalURL:(NSURL*)url
 {
-	if(![url.scheme isEqualToString:@"txmt"])
+	// Bundles emit txmt: links. We handle them ourselves: the system would open them in TextMate.
+	if(![@[ @"pmate", @"txmt" ] containsObject:url.scheme])
 		return [super openExternalURL:url];
 
 	auto projectUUID = _environment.find("TM_PROJECT_UUID");

@@ -29,7 +29,7 @@ target "${dirname}" {
 	add MD_FLAGS    "-h'${HTML_HEADER}' -f'${HTML_FOOTER}'"
 	add CS_FLAGS    "--entitlements '${CS_ENTITLEMENTS}'"
 
-	prefix "${target}.app/Contents"
+	prefix "${APP_NAME}.app/Contents"
 
 	files resources/* DocumentIcons/DocumentIcons.docicons AppIcon/AppIcon.icon @PrivilegedTool "Resources"
 	files @mate @tm_query    "MacOS"
@@ -51,7 +51,7 @@ target "${dirname}" {
 	embed bin/build_sparkle  "Frameworks" "Sparkle.framework/Versions/B/Sparkle"
 
 	sources src/*.{cc,mm}
-	executable "MacOS/${target}"
+	executable "MacOS/${APP_NAME}"
 	frameworks Cocoa
 
 	# ninja TextMate/ruby_test — tests for the bundles shipped in SharedSupport/Bundles
@@ -63,4 +63,7 @@ target "${dirname}" {
 
 	# ninja TextMate/check_ruby — the embedded Ruby is self-contained, signed and isolated from the user’s Ruby; also run by ‘ninja test’
 	define_test check_ruby "bin/check_ruby '${application}'"
+
+	# ninja TextMate/check_identity — nothing in the app refers to TextMate’s own files, socket or bundle identifier; also run by ‘ninja test’
+	define_test check_identity "bin/check_identity '${application}'"
 }

@@ -92,7 +92,7 @@ protected
   end
   
   def link_to_mate(name, file)
-    link_to_function(name, "exec('mate', [\"#{e_sh(file)}\"])")
+    link_to_function(name, "exec('\"$TM_MATE\"', [\"#{e_sh(file)}\"])")
   end
   
   include FormatHelpers::TagHelper

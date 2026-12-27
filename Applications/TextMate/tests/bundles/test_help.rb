@@ -9,7 +9,7 @@ class TestHelpCommands < Minitest::Test
 
   # command → [ text the page must contain, … ]
   COMMANDS = {
-    'Apache.tmbundle/Commands/Help.tmCommand'                       => [ %Q{<a href="help:anchor=&#x27;environment_variables&#x27;%20bookID=&#x27;TextMate%20Help&#x27;">TextMate help</a>} ],
+    'Apache.tmbundle/Commands/Help.tmCommand'                       => [ %Q{<a href="help:anchor=&#x27;environment_variables&#x27;%20bookID=&#x27;PostmodernMate%20Help&#x27;">TextMate help</a>} ],
     'HTML.tmbundle/Commands/About Persistent Includes.tmCommand'    => [ '<h2>Including Files</h2>', 'The “Add Persistent Include” command' ],
     'Markdown.tmbundle/Commands/Syntax Cheat Sheet.tmCommand'       => [ '<h2>Tables</h2>' ],
     'Objective-C.tmbundle/Commands/Help.tmCommand'                  => [ "Table of Contents" ],

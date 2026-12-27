@@ -96,7 +96,7 @@ namespace
 {
 	static char const* socket_path ()
 	{
-		static std::string const str = text::format("/tmp/textmate-%d.sock", getuid());
+		static std::string const str = text::format("/tmp/" APP_IDENTIFIER "-%d.sock", getuid());
 		return str.c_str();
 	}
 
@@ -152,7 +152,10 @@ namespace
 			struct sockaddr_in6 iaddr = { sizeof(sockaddr_in6), AF_INET6, htons(_port) };
 			iaddr.sin6_addr = listenForRemoteClients ? in6addr_any : in6addr_loopback;
 			if(-1 == bind(fd, (sockaddr*)&iaddr, sizeof(iaddr)))
+			{
 				perror("rmate: bind");
+				return; // listen() would pick a random port
+			}
 			if(-1 == listen(fd, SOMAXCONN))
 				perror("rmate: listen");
 

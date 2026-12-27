@@ -25,7 +25,7 @@ module TextMate
       if options[:file]
         `"$TM_SUPPORT_PATH/bin/mate" -l #{options[:line]}:#{options[:column]} #{e_sh options[:file]}`
       else
-        `open "txmt://open?line=#{options[:line]}&column=#{options[:column]}"`
+        `open "pmate://open?line=#{options[:line]}&column=#{options[:column]}"`
       end
     end
 
@@ -46,7 +46,7 @@ module TextMate
             your search path.</p>
 
             <p>The manual has a section about
-            <a href=\"help:anchor='search_path'%20bookID='TextMate%20Help'\">
+            <a href=\"help:anchor='search_path'%20bookID='PostmodernMate%20Help'\">
             how to update your search path</a>."}</p>
 
             <p>For diagnostic purposes, the paths searched for <tt>«#{command}»</tt> were:</p>
@@ -77,7 +77,7 @@ module TextMate
             your search path."}</p>
 
             <p>The manual has a section about
-            <a href=\"help:anchor='static_variables'%20bookID='TextMate%20Help'\">
+            <a href=\"help:anchor='static_variables'%20bookID='PostmodernMate%20Help'\">
             setting environment variables</a>.</p>
           HTML
         end
@@ -101,7 +101,7 @@ module TextMate
     end
 
     def prefs_for_key (key)
-      prefs_file = "#{ENV['HOME']}/Library/Preferences/#{ENV['TM_APP_IDENTIFIER'] || 'com.macromates.textmate'}.plist"
+      prefs_file = "#{ENV['HOME']}/Library/Preferences/#{ENV['TM_APP_IDENTIFIER'] || 'com.stanquette.PostmodernMate'}.plist"
       File.open(prefs_file) do |f|
         return OSX::PropertyList::load(f)[key]
       end

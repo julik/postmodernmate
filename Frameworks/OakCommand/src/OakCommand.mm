@@ -21,7 +21,7 @@
 #import <BundleEditor/BundleEditor.h>
 
 NSNotificationName const OakCommandDidTerminateNotification = @"OakCommandDidTerminateNotification";
-NSString* const OakCommandErrorDomain                       = @"com.macromates.TextMate.ErrorDomain";
+NSString* const OakCommandErrorDomain                       = @APP_IDENTIFIER ".ErrorDomain";
 
 // The URL of the HTML output request, only an identifier: OakHTMLOutputView reads the output from the request’s fileHandle property
 static NSString* const kOakFileHandleURLScheme = @"x-txmt-filehandle";

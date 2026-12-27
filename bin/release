@@ -224,7 +224,7 @@ bin/rave -crelease -tTextMate -b "$builddir" -o "$builddir/build.ninja"
 ninja -f "$builddir/build.ninja" TextMate
 ninja -f "$builddir/build.ninja" test
 
-app="$builddir/release/Applications/TextMate/TextMate.app"
+app="$builddir/release/Applications/TextMate/PostmodernMate.app"
 [ "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version" ] || fail "the app was not built as version $version"
 
 [ "$public_key" = "$(plutil -extract SUPublicEDKey raw "$app/Contents/Info.plist")" ] || fail "the app’s SUPublicEDKey does not match the Sparkle key in the keychain"
@@ -261,11 +261,11 @@ echo "Signature: $identity"
 out="$builddir/_Release/$tag"
 rm -rf "$out"
 mkdir -p "$out"
-/usr/bin/ditto "$app" "$out/TextMate.app"
+/usr/bin/ditto "$app" "$out/PostmodernMate.app"
 
 if [ -n "$notarize" ]; then
 	step "Notarize"
-	/usr/bin/ditto -c -k --keepParent "$out/TextMate.app" "$out/notarize.zip"
+	/usr/bin/ditto -c -k --keepParent "$out/PostmodernMate.app" "$out/notarize.zip"
 	xcrun notarytool submit "$out/notarize.zip" --keychain-profile "$notary_profile" --wait --output-format json | tee "$out/notarize.json"
 	echo
 	submission=$(plutil -extract id raw "$out/notarize.json")
@@ -274,14 +274,14 @@ if [ -n "$notarize" ]; then
 		fail "notarization failed, see $out/notarize-log.json"
 	fi
 	rm -f "$out/notarize.zip"
-	xcrun stapler staple "$out/TextMate.app"
-	spctl --assess --type execute --verbose=2 "$out/TextMate.app"
+	xcrun stapler staple "$out/PostmodernMate.app"
+	spctl --assess --type execute --verbose=2 "$out/PostmodernMate.app"
 fi
 
 step "Archive and sign the update"
 
 archive="TextMate-$version.zip"
-/usr/bin/ditto -c -k --sequesterRsrc --keepParent "$out/TextMate.app" "$out/$archive"
+/usr/bin/ditto -c -k --sequesterRsrc --keepParent "$out/PostmodernMate.app" "$out/$archive"
 signature=$("$sparkle_tools/sign_update" --account "$sparkle_account" "$out/$archive")
 [[ "$signature" == *'sparkle:edSignature="'* ]] || fail "sign_update printed no signature: $signature"
 echo "$signature"
@@ -310,7 +310,7 @@ echo "$signature"
 
 cmark="$builddir/release/Applications/cmark-gfm/cmark-gfm"
 notes_html=$("$cmark" < "$out/notes.md")
-min_os=$(plutil -extract LSMinimumSystemVersion raw "$out/TextMate.app/Contents/Info.plist")
+min_os=$(plutil -extract LSMinimumSystemVersion raw "$out/PostmodernMate.app/Contents/Info.plist")
 
 cat > "$out/appcast.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>

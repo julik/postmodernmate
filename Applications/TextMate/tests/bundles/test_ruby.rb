@@ -241,7 +241,7 @@ class TestRubyBundle < Minitest::Test
 
     out = output_of('Commands/Check Ruby Syntax.plist', stdin: "def foo\n  x = 1\nend\nputs(\n")
     assert_match(/-:2: warning: assigned but unused variable - x/, out)
-    assert_equal "txmt://open?line=2&column=1\n", File.read(File.join(@dir, 'open.log'))
+    assert_equal "pmate://open?line=2&column=1\n", File.read(File.join(@dir, 'open.log'))
     marks = log('mate').each_slice(4).select { |args| args[0] == '--set-mark' }
     assert_includes marks.map(&:last), '2'
     assert marks.all? { |args| args[1].start_with?('warning:') }

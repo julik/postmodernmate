@@ -94,20 +94,20 @@ BOOL HasDocumentWindow (NSArray* windows)
 - (NSMenu*)mainMenu
 {
 	MBMenu const items = {
-		{ @"TextMate",
+		{ @APP_NAME,
 			.submenu = {
-				{ @"About TextMate",        @selector(orderFrontAboutPanel:)               },
+				{ @"About " APP_NAME,        @selector(orderFrontAboutPanel:)               },
 				{ /* -------- */ },
 				{ @"Preferences…",          @selector(showPreferences:),            @","   },
 				{ @"Check for Update",      @selector(performSoftwareUpdateCheck:)         },
 				{ /* -------- */ },
 				{ @"Services",              .systemMenu = MBMenuTypeServices               },
 				{ /* -------- */ },
-				{ @"Hide TextMate",         @selector(hide:),                       @"h"   },
+				{ @"Hide " APP_NAME,         @selector(hide:),                       @"h"   },
 				{ @"Hide Others",           @selector(hideOtherApplications:),      @"h", .modifierFlags = NSEventModifierFlagCommand|NSEventModifierFlagOption },
 				{ @"Show All",              @selector(unhideAllApplications:),             },
 				{ /* -------- */ },
-				{ @"Quit TextMate",         @selector(terminate:),                  @"q"   },
+				{ @"Quit " APP_NAME,         @selector(terminate:),                  @"q"   },
 			}
 		},
 		{ @"File",
@@ -407,7 +407,7 @@ BOOL HasDocumentWindow (NSArray* windows)
 		},
 		{ @"Help",
 			.systemMenu = MBMenuTypeHelp, .submenu = {
-				{ @"TextMate Help", @selector(showHelp:), @"?" },
+				{ @APP_NAME " Help", @selector(showHelp:), @"?" },
 			}
 		},
 	};
@@ -489,7 +489,7 @@ BOOL HasDocumentWindow (NSArray* windows)
 	[SoftwareUpdate.sharedInstance start];
 
 	settings_t::set_default_settings_path([[[NSBundle mainBundle] pathForResource:@"Default" ofType:@"tmProperties"] fileSystemRepresentation]);
-	settings_t::set_global_settings_path(path::join(path::home(), "Library/Application Support/TextMate/Global.tmProperties"));
+	settings_t::set_global_settings_path(path::join(path::home(), "Library/Application Support/" APP_NAME "/Global.tmProperties"));
 
 	[NSUserDefaults.standardUserDefaults registerDefaults:@{
 		@"NSRecentDocumentsLimit": @25,
@@ -503,7 +503,7 @@ BOOL HasDocumentWindow (NSArray* windows)
 
 	if(BOOL restoreSession = ![NSUserDefaults.standardUserDefaults boolForKey:kUserDefaultsDisableSessionRestoreKey])
 	{
-		std::string const prematureTerminationDuringRestore = path::join(path::temp(), "textmate_session_restore");
+		std::string const prematureTerminationDuringRestore = path::join(path::temp(), APP_IDENTIFIER "_session_restore");
 
 		NSString* promptUser = nil;
 		if(path::exists(prematureTerminationDuringRestore))

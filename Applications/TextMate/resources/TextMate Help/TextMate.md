@@ -1,5 +1,5 @@
 title: TextMate Help
-meta: AppleTitle="TextMate 2 Help", AppleIcon="TextMate Help/images/tm_small.png"
+meta: AppleTitle="PostmodernMate Help", AppleIcon="TextMate Help/images/tm_small.png"
 
 # TextMate Help
 
@@ -67,7 +67,7 @@ Using ⌘T with find clipboard containing `«file»:«line»` will use that as d
 * [Folder Specific Properties][]
 * [Non-Content Scopes][]
 * [Events / Filters][]
-* [mate & rmate](mate_and_rmate.html)
+* [pmate & rmate](mate_and_rmate.html)
 
 [Bundle Dependencies]:        bundle_dependencies.html
 [Format String Syntax]:       format_string_syntax.html

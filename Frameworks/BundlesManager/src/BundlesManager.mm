@@ -62,7 +62,7 @@ static NSString* SafeBasename (NSString* name)
 {
 	if(self = [super init])
 	{
-		_installDirectory = [[NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES) firstObject] stringByAppendingPathComponent:@"TextMate/Managed"];
+		_installDirectory = [[NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, YES) firstObject] stringByAppendingPathComponent:@APP_NAME "/Managed"];
 		_localIndexPath   = [_installDirectory stringByAppendingPathComponent:@"LocalIndex.plist"];
 		_remoteIndexPath  = [_installDirectory stringByAppendingPathComponent:@"Cache/org.textmate.updates.default"];
 		_remoteIndexURL   = [NSURL URLWithString:@REST_API "/bundles"];
@@ -466,7 +466,7 @@ namespace
 	{
 		for(NSString* dir in @[ @"", @"Pristine Copy" ])
 		{
-			NSString* textMateFolder = [NSString pathWithComponents:@[ path, @"TextMate", dir ]];
+			NSString* textMateFolder = [NSString pathWithComponents:@[ path, @APP_NAME, dir ]];
 			NSString* avianFolder    = [NSString pathWithComponents:@[ path, @"Avian", dir ]];
 			NSString* src = [avianFolder stringByAppendingPathComponent:@"Bundles"];
 			NSString* dst = [textMateFolder stringByAppendingPathComponent:@"Bundles"];
@@ -520,11 +520,11 @@ namespace
 
 	for(auto path : bundles::locations())
 		bundlesPaths.push_back(path::join(path, "Bundles"));
-	bundlesIndexPath = path::join(path::home(), "Library/Caches/com.macromates.TextMate/BundlesIndex.binary");
+	bundlesIndexPath = path::join(path::home(), "Library/Caches/" APP_IDENTIFIER "/BundlesIndex.binary");
 	cache.set_content_filter(&prune_dictionary);
 
 	// LEGACY bundle index used prior to 2.0-alpha.9467
-	std::string const oldPath = path::join(path::home(), "Library/Caches/com.macromates.TextMate/BundlesIndex.plist");
+	std::string const oldPath = path::join(path::home(), "Library/Caches/" APP_IDENTIFIER "/BundlesIndex.plist");
 	if(access(oldPath.c_str(), R_OK) == 0)
 	{
 		cache.load(oldPath);

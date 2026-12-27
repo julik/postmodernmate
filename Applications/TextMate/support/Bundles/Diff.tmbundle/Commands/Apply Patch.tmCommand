@@ -13,7 +13,7 @@
 export PATCH_GET=0
 
 path=$(osascript&lt;&lt;END
-tell application "TextMate"
+tell application id "$TM_APP_IDENTIFIER"
 	set theFile to choose folder with prompt "Where should I look for files to be patched?"
 	set the result to POSIX path of theFile
 end tell

@@ -20,7 +20,8 @@ target "QuickLookPreview" "QuickLookThumbnail" {
 	add PLIST_FLAGS "-dAPP_VERSION='${TEXTMATE_VERSION}'"
 
 	# Extensions must be sandboxed, see Entitlements.plist for what they may read
-	add CS_FLAGS    "--entitlements '${dir}/Entitlements.plist'"
+	expand CS_ENTITLEMENTS "${dir}/Entitlements.plist"
+	add CS_FLAGS    "--entitlements '${CS_ENTITLEMENTS}'"
 
 	require QuickLookHighlight
 	prefix "${target}.appex/Contents"

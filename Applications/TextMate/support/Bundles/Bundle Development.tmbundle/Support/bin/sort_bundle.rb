@@ -54,4 +54,4 @@ info['ordering'] = order
 File.open(BundleDir + 'info.plist', 'w') do |info_file|
   info_file << info.to_plist
 end
-`osascript -e 'tell app "TextMate" to reload bundles'`
+`osascript -e 'tell application id "#{ENV['TM_APP_IDENTIFIER']}" to reload bundles'`

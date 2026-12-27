@@ -49,7 +49,7 @@ class TestBundleDevelopmentBundle < Minitest::Test
 
   # Run a Support/bin script with arguments, in dir.
   def run_script (name, *args, dir:, stub_osascript: false)
-    env = env_for(dir)
+    env = env_for(dir).merge('TM_APP_IDENTIFIER' => 'com.example.ThisApp')
     if stub_osascript
       FileUtils.mkdir_p(File.join(dir, 'bin'))
       File.write(File.join(dir, 'bin', 'osascript'), "#!/bin/sh\necho \"$*\" > \"$HOME/osascript.args\"\n")
@@ -185,7 +185,7 @@ class TestBundleDevelopmentBundle < Minitest::Test
       order = OSX::PropertyList.load(File.read(File.join(dir, 'info.plist')))['ordering']
       snippets_separator = OSX::PropertyList.load(File.read(File.join(dir, 'Snippets', 'separator.tmSnippet')))['uuid']
       assert_equal [ snippets_separator, uuid2, separator['uuid'], uuid1 ], order
-      assert_equal "-e tell app \"TextMate\" to reload bundles\n", File.read(File.join(dir, 'osascript.args'))
+      assert_equal "-e tell application id \"com.example.ThisApp\" to reload bundles\n", File.read(File.join(dir, 'osascript.args'))
     end
   end
 end

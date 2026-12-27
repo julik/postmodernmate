@@ -18,7 +18,7 @@
 				<key>name</key>
 				<string>PATH</string>
 				<key>value</key>
-				<string>$PATH:$TM_SUPPORT_PATH/bin</string>
+				<string>$TM_SUPPORT_PATH/override:$PATH:$TM_SUPPORT_PATH/bin</string>
 			</dict>
 		</array>
 	</dict>

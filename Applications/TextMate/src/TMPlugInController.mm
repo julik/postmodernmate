@@ -67,7 +67,7 @@ static id CreateInstanceOfPlugInClass (Class cl, TMPlugInController* controller)
 		{
 			if([[bundle objectForInfoDictionaryKey:@"TMPlugInAPIVersion"] intValue] == kPlugInAPIVersion)
 			{
-				std::string const crashedDuringPlugInLoad = path::join(path::temp(), "load_" + to_s(identifier));
+				std::string const crashedDuringPlugInLoad = path::join(path::temp(), APP_IDENTIFIER "_load_" + to_s(identifier));
 				if(path::exists(crashedDuringPlugInLoad))
 				{
 					NSAlert* alert = [NSAlert tmAlertWithMessageText:[NSString stringWithFormat:@"Move “%@” plug-in to Trash?", name ?: identifier] informativeText:@"Previous attempt of loading the plug-in caused abnormal exit. Would you like to move it to trash?" buttons:@"Move to Trash", @"Cancel", @"Skip Loading", nil];
@@ -124,7 +124,7 @@ static id CreateInstanceOfPlugInClass (Class cl, TMPlugInController* controller)
 {
 	NSMutableArray* paths = [NSMutableArray array];
 	for(NSString* path in NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSAllDomainsMask, YES))
-		[paths addObject:[NSString pathWithComponents:@[ path, @"TextMate", @"PlugIns" ]]];
+		[paths addObject:[NSString pathWithComponents:@[ path, @APP_NAME, @"PlugIns" ]]];
 	[paths addObject:[[NSBundle mainBundle] builtInPlugInsPath]];
 
 	for(NSString* path in paths)
@@ -142,7 +142,7 @@ static id CreateInstanceOfPlugInClass (Class cl, TMPlugInController* controller)
 	NSFileManager* fm = NSFileManager.defaultManager;
 
 	NSArray* libraryPaths = NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSAllDomainsMask, YES);
-	NSString* dst = [NSString pathWithComponents:@[ libraryPaths[0], @"TextMate", @"PlugIns", [src lastPathComponent] ]];
+	NSString* dst = [NSString pathWithComponents:@[ libraryPaths[0], @APP_NAME, @"PlugIns", [src lastPathComponent] ]];
 	if([src isEqualToString:dst])
 		return;
 
@@ -153,7 +153,7 @@ static id CreateInstanceOfPlugInClass (Class cl, TMPlugInController* controller)
 	{
 		NSAlert* alert        = [[NSAlert alloc] init];
 		alert.messageText     = @"Cannot Install Plug-in";
-		alert.informativeText = [NSString stringWithFormat:@"The %@ plug-in is not compatible with this version of TextMate.", plugInName];
+		alert.informativeText = [NSString stringWithFormat:@"The %@ plug-in is not compatible with this version of " APP_NAME ".", plugInName];
 		[alert addButtonWithTitle:@"Continue"];
 		[alert runModal];
 		return;
@@ -164,7 +164,7 @@ static id CreateInstanceOfPlugInClass (Class cl, TMPlugInController* controller)
 	{
 		NSAlert* alert        = [[NSAlert alloc] init];
 		alert.messageText     = @"Cannot Install Plug-in";
-		alert.informativeText = [NSString stringWithFormat:@"The %@ plug-in should not be used with this version of TextMate because of stability problems.", plugInName];
+		alert.informativeText = [NSString stringWithFormat:@"The %@ plug-in should not be used with this version of " APP_NAME " because of stability problems.", plugInName];
 		[alert addButtonWithTitle:@"Continue"];
 		[alert runModal];
 		return;
@@ -177,7 +177,7 @@ static id CreateInstanceOfPlugInClass (Class cl, TMPlugInController* controller)
 
 		NSAlert* alert        = [[NSAlert alloc] init];
 		alert.messageText     = @"Plug-in Already Installed";
-		alert.informativeText = [NSString stringWithFormat:@"Version %@ of “%@” is already installed.\nDo you want to replace it with version %@?\n\nUpgrading a plug-in will require TextMate to be relaunched.", oldVersion ?: @"???", plugInName, newVersion ?: @"???"];
+		alert.informativeText = [NSString stringWithFormat:@"Version %@ of “%@” is already installed.\nDo you want to replace it with version %@?\n\nUpgrading a plug-in will require " APP_NAME " to be relaunched.", oldVersion ?: @"???", plugInName, newVersion ?: @"???"];
 		[alert addButtons:@"Replace", @"Cancel", nil];
 
 		NSModalResponse choice = [alert runModal];
@@ -209,7 +209,7 @@ static id CreateInstanceOfPlugInClass (Class cl, TMPlugInController* controller)
 		{
 			NSAlert* alert        = [[NSAlert alloc] init];
 			alert.messageText     = @"Plug-in Installed";
-			alert.informativeText = [NSString stringWithFormat:@"To activate “%@” you will need to relaunch TextMate.", plugInName];
+			alert.informativeText = [NSString stringWithFormat:@"To activate “%@” you will need to relaunch " APP_NAME ".", plugInName];
 			[alert addButtons:@"Relaunch", @"Cancel", nil];
 			if([alert runModal] == NSAlertFirstButtonReturn) // "Relaunch"
 				oak::application_t::relaunch();

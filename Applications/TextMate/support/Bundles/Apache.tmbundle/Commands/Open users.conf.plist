@@ -48,7 +48,7 @@ res = OSX::PropertyList::load(`"$DIALOG" -up #{e_sh plist}`)
 
 TextMate.exit_discard() unless res.has_key? 'selectedMenuItem'
 
-`open -a TextMate #{res['selectedMenuItem']['path']}`
+system(ENV['TM_MATE'], res['selectedMenuItem']['path'])
 </string>
 	<key>input</key>
 	<string>none</string>

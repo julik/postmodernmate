@@ -25,8 +25,8 @@ end
 
 def find_language_ext
   bundle_dirs = [
-    File.expand_path('~/Library/Application Support/TextMate/Bundles'),
-    '/Library/Application Support/TextMate/Bundles',
+    File.expand_path('~/Library/Application Support/PostmodernMate/Bundles'),
+    '/Library/Application Support/PostmodernMate/Bundles',
     TextMate.app_path + '/Contents/SharedSupport/Bundles'
   ]
 

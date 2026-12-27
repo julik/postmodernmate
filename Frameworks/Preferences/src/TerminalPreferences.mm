@@ -170,7 +170,7 @@ static bool uninstall_mate (std::string const& path)
 - (void)selectInstallPath:(id)sender
 {
 	NSSavePanel* savePanel = [NSSavePanel savePanel];
-	[savePanel setNameFieldStringValue:@"mate"];
+	[savePanel setNameFieldStringValue:@"pmate"];
 	[savePanel beginSheetModalForWindow:[self view].window completionHandler:^(NSModalResponse result) {
 		if(result == NSModalResponseOK)
 				[self updatePopUp:[[savePanel.URL filePathURL] path]];
@@ -185,10 +185,10 @@ static bool uninstall_mate (std::string const& path)
 	[menu removeAllItems];
 
 	path = [path stringByAbbreviatingWithTildeInPath];
-	if(path && ![path isEqualToString:@"~/bin/mate"] && ![path isEqualToString:@"/usr/local/bin/mate"])
+	if(path && ![path isEqualToString:@"~/bin/pmate"] && ![path isEqualToString:@"/usr/local/bin/pmate"])
 		[menu addItemWithTitle:path action:@selector(updateUI:) keyEquivalent:@""];
-	[menu addItemWithTitle:@"/usr/local/bin/mate" action:@selector(updateUI:) keyEquivalent:@""];
-	[menu addItemWithTitle:@"~/bin/mate" action:@selector(updateUI:) keyEquivalent:@""];
+	[menu addItemWithTitle:@"/usr/local/bin/pmate" action:@selector(updateUI:) keyEquivalent:@""];
+	[menu addItemWithTitle:@"~/bin/pmate" action:@selector(updateUI:) keyEquivalent:@""];
 	[menu addItem:[NSMenuItem separatorItem]];
 	[menu addItemWithTitle:@"Other…" action:@selector(selectInstallPath:) keyEquivalent:@""];
 
@@ -238,7 +238,7 @@ static bool uninstall_mate (std::string const& path)
 	[self updateUI:self];
 
 	CreateHyperLink(rmateSummaryText, @"rmate", @"https://github.com/textmate/rmate/");
-	LSSetDefaultHandlerForURLScheme(CFSTR("txmt"), CFBundleGetIdentifier(CFBundleGetMainBundle()));
+	LSSetDefaultHandlerForURLScheme(CFSTR("pmate"), CFBundleGetIdentifier(CFBundleGetMainBundle()));
 }
 
 - (NSSize)preferredContentSize
@@ -261,21 +261,21 @@ static bool uninstall_mate (std::string const& path)
 
 - (void)installMateAs:(NSString*)dstPath
 {
-	if(NSString* srcPath = [NSBundle.mainBundle pathForAuxiliaryExecutable:@"mate"])
+	if(NSString* srcPath = [NSBundle.mainBundle pathForAuxiliaryExecutable:@"pmate"])
 	{
 		if(install_mate(to_s(srcPath), to_s(dstPath)))
 		{
 			[self setMateInstallPath:dstPath];
 			std::string res = io::exec(to_s(srcPath), "--version", NULL);
-			if(regexp::match_t const& m = regexp::search("\\Amate ([\\d.]+)", res))
+			if(regexp::match_t const& m = regexp::search("\\Apmate ([\\d.]+)", res))
 				[NSUserDefaults.standardUserDefaults setObject:[NSString stringWithCxxString:m[1]] forKey:kUserDefaultsMateInstallVersionKey];
 		}
 	}
 	else
 	{
 		NSAlert* alert        = [[NSAlert alloc] init];
-		alert.messageText     = @"Unable to find ‘mate’";
-		alert.informativeText = @"The ‘mate’ binary is missing from the application bundle. We recommend that you re-download the application.";
+		alert.messageText     = @"Unable to find ‘pmate’";
+		alert.informativeText = @"The ‘pmate’ binary is missing from the application bundle. We recommend that you re-download the application.";
 		[alert addButtonWithTitle:@"OK"];
 		[alert runModal];
 	}
@@ -298,7 +298,7 @@ static bool uninstall_mate (std::string const& path)
 		else if(S_ISLNK(buf.st_mode))
 			itemType = "A link";
 
-		std::string summary = text::format("%s with the name “mate” already exists in the folder %s. Do you want to replace it?", itemType, path::with_tilde(path::parent(dstPath)).c_str());
+		std::string summary = text::format("%s with the name “pmate” already exists in the folder %s. Do you want to replace it?", itemType, path::with_tilde(path::parent(dstPath)).c_str());
 
 		NSAlert* alert = [[NSAlert alloc] init];
 		[alert setAlertStyle:NSAlertStyleWarning];
@@ -328,13 +328,13 @@ static bool uninstall_mate (std::string const& path)
 {
 	NSString* oldMate    = [[NSUserDefaults.standardUserDefaults stringForKey:kUserDefaultsMateInstallPathKey] stringByExpandingTildeInPath];
 	NSString* oldVersion = [NSUserDefaults.standardUserDefaults stringForKey:kUserDefaultsMateInstallVersionKey];
-	NSString* newMate    = [NSBundle.mainBundle pathForAuxiliaryExecutable:@"mate"];
+	NSString* newMate    = [NSBundle.mainBundle pathForAuxiliaryExecutable:@"pmate"];
 
 	if(oldMate && newMate)
 	{
 		dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
 			std::string res = io::exec(to_s(newMate), "--version", NULL);
-			if(regexp::match_t const& m = regexp::search("\\Amate ([\\d.]+)", res))
+			if(regexp::match_t const& m = regexp::search("\\Apmate ([\\d.]+)", res))
 			{
 				NSString* newVersion = [NSString stringWithCxxString:m[1]];
 				if(OakCompareVersionStrings(oldVersion, newVersion) == NSOrderedAscending)
@@ -344,7 +344,7 @@ static bool uninstall_mate (std::string const& path)
 						dispatch_async(dispatch_get_main_queue(), ^{
 							NSAlert* alert        = [[NSAlert alloc] init];
 							alert.messageText     = @"Update Shell Support";
-							alert.informativeText = [NSString stringWithFormat:@"Would you like to update the installed version of mate to version %@?", newVersion];
+							alert.informativeText = [NSString stringWithFormat:@"Would you like to update the installed version of pmate to version %@?", newVersion];
 							[alert addButtons:@"Update", @"Cancel", nil];
 							if([alert runModal] == NSAlertFirstButtonReturn) // "Update"
 							{

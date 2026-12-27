@@ -274,7 +274,7 @@ class Parser
                 target[:captured_variables] << args.first
               elsif command == :expand
                 infile  = new_value
-                outfile = File.join("$builddir#{env.include?('config') ? "/#{env['config']}" : ""}", "_ExpandVariables", infile)
+                outfile = File.join("$builddir#{env.include?('config') ? "/#{env['config']}" : ""}", "_ExpandVariables", env['target'].to_s, infile) # flags differ per target
 
                 variables[args.first] = outfile
                 files = [ outfile ]

@@ -39,7 +39,7 @@ end
 IO.popen('"$TM_SUPPORT_PATH/bin/markdown_to_html" --smart', "r+") do |io|
 
   Thread.new { ARGF.each_line { |line| 
-    io << line.gsub(/\[(.+?)\]\(\?(.+?)\)/){ "[#{$1}](help:anchor='#{e_url($2)}'%20bookID='TextMate%20Help')" }
+    io << line.gsub(/\[(.+?)\]\(\?(.+?)\)/){ "[#{$1}](help:anchor='#{e_url($2)}'%20bookID='PostmodernMate%20Help')" }
   }; io.close_write }
 
   root = tree_node = TreeNode.new

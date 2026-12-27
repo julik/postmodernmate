@@ -4,7 +4,8 @@ export LC_CTYPE="en_US.UTF-8"
 set +u # avoid warning when we use unset variables (if user had ‘set -u’ in his profile)
 
 if [[ -d "$TM_SUPPORT_PATH/bin" ]]; then
-	PATH="$PATH:$TM_SUPPORT_PATH/bin"
+	# override/mate comes first: a ‘mate’ elsewhere in PATH is TextMate’s
+	PATH="$TM_SUPPORT_PATH/override:$PATH:$TM_SUPPORT_PATH/bin"
 fi
 
 if [[ -d "$TM_BUNDLE_SUPPORT" && -d "$TM_BUNDLE_SUPPORT/bin" ]]; then
@@ -13,7 +14,7 @@ fi
 
 export PATH
 
-: ${TM_BASH_INIT:=$HOME/Library/Application Support/TextMate/bash_init.sh}
+: ${TM_BASH_INIT:=$HOME/Library/Application Support/PostmodernMate/bash_init.sh}
 if [[ -f "$TM_BASH_INIT" ]]; then
 	. "$TM_BASH_INIT"
 fi
