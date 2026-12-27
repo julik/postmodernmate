@@ -5,7 +5,7 @@ struct ini_file_t
 {
 	struct section_t
 	{
-		section_t (std::vector<std::string> const& names, size_t lineNumber) : names(names), line_number(lineNumber) { }
+		section_t (std::vector<std::string> const& names) : names(names) { }
 
 		struct value_t
 		{
@@ -15,15 +15,14 @@ struct ini_file_t
 		};
 
 		std::vector<std::string> names;
-		size_t line_number; // of the header, 0 for the implicit top-level section
 		std::vector<value_t> values;
 	};
 
 	ini_file_t (std::string const& path) : path(path) { }
 
-	void new_section (std::vector<std::string> const& names, size_t lineNumber = 0)
+	void new_section (std::vector<std::string> const& names)
 	{
-		sections.emplace_back(names, lineNumber);
+		sections.emplace_back(names);
 	}
 
 	void insert_value (std::string const& name, std::string const& value, size_t lineNumber)
