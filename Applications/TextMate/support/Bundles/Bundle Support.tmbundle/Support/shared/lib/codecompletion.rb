@@ -88,7 +88,7 @@ class TextmateCodeCompletion
     cancel() and return if choices.is_a? String
     cancel() and return unless choices and choices.to_ary and !choices.to_ary.empty?
     
-    @choices = choices.to_ary
+    @choices = choices.to_ary.map(&:dup) # modified below
     @choice = false
     
     filter_choices!
@@ -121,7 +121,7 @@ class TextmateCodeCompletion
     caret_placement()
     
     @line_before = @raw_line[0..caret_placement]
-    @line_before = '' if caret_placement == -1
+    @line_before = +'' if caret_placement == -1
     get_choice_partial!
     @selection   = @line if @has_selection
     @line_after  = @raw_line[caret_placement+1..@raw_line.length+1]
@@ -150,7 +150,7 @@ class TextmateCodeCompletion
     
     # Fix those dang tabs being longer than 1 character
     if @raw_line =~ /\t/
-      tabs_to_spaces = ''; ENV['TM_TAB_SIZE'].to_i.times {tabs_to_spaces<<' '}
+      tabs_to_spaces = ' ' * ENV['TM_TAB_SIZE'].to_i
       
       number_of_tabs_before_cursor = 0
       unless caret_placement <= 0
@@ -170,7 +170,7 @@ class TextmateCodeCompletion
   def get_choice_partial!
     return nil unless @line_before
     
-    @choice_partial = @line_before.scan(@options[:characters]).to_s || ''
+    @choice_partial = @line_before.scan(@options[:characters]).join
     if @options[:context]
       match = @line_before.match(@options[:context])
       @strip_partial = match[1].to_s if match
@@ -224,7 +224,7 @@ class TextmateCodeCompletion
     $debug_codecompletion["cancel"]  = @cancel
     $debug_codecompletion["choices"] = @choices
     
-    completion = ''
+    completion = +''
     completion << snip(@line_before) unless @has_selection
     if @cancel
       completion << snip(@choice_partial)
@@ -244,7 +244,7 @@ class TextmateCodeCompletion
   def snippetize(text)
     text.gsub!(/^#{Regexp.escape @choice_partial}/,'') if @has_selection # Trimoff the choice_partial if we have a selection
     
-    snippet = ''
+    snippet = +''
     # snippet << '${101:'
     snippet << snippetize_quotes(snippetize_methods(text))
     # snippet << '}$100'
@@ -253,7 +253,7 @@ class TextmateCodeCompletion
   end
   
   def snippetize_methods(text)
-    text = text.to_s
+    text = text.to_s.dup
     @place = 0
     text.gsub!(/(\$)/) { |g| snip($1) }
     text.gsub!(/([\(,])([^\),]*)/) do |g|
@@ -263,7 +263,7 @@ class TextmateCodeCompletion
     text
   end
   def snippetize_quotes(text,escape=false)
-    text = text.to_s
+    text = text.to_s.dup
     text = snip(text,escape) if escape
     text.gsub!(/(["'])(?!\$\{)(.*?)(\1)/) do |g|
       thing = $2
@@ -427,14 +427,12 @@ class TextmateCompletionsParser
   end
   
   def collect_selects!
-    @select = Regexp.new(@selects.collect do |select|
-      select.to_s << '|'
-    end.to_s.gsub(/\|$/,''))
+    @select = Regexp.new(@selects.join('|'))
   end
 end
 
 def arrayify(anything)
-  anything.is_a?(Array) ? anything : [anything]
+  anything.is_a?(Array) ? anything : [anything].compact
 end
 
 TextmateCompletionsParser::PARSERS[:css] = {
