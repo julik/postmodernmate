@@ -42,7 +42,7 @@ Bundles, `.tm_properties` files and the `TM_*` variables work as in TextMate. In
 
 ## Screenshot
 
-![textmate](https://raw.github.com/textmate/textmate/gh-pages/images/screenshot.png)
+![A PostmodernMate window](https://julik.github.io/postmodernmate/images/screenshot.png)
 
 # Building
 
