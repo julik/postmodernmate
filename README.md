@@ -8,7 +8,7 @@ A fork of [aaron-goody/textmate](https://github.com/aaron-goody/textmate), which
 I made this for myself, because I want to keep using TextMate on current Macs. For now it is just for me.
 
 It is not a jab at the original TextMate, not a competing build, and the name is not a pun at its expense.
-TextMate is a wonderful editor. If you want TextMate, get it from [macromates.com](https://macromates.com).
+TextMate is a wonderful editor. If you want TextMate, get it from [macromates.com](https://macromates.com/download).
 
 There are no releases and no support here. Please don't bother the TextMate authors with problems in this version.
 
