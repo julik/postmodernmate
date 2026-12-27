@@ -142,6 +142,11 @@ a:focus-visible, pre:focus-visible { outline: 3px solid var(--ball); outline-off
 }
 .button:hover { background: var(--side); color: #fff; }
 
+/* Screenshot: wider than the text, as wide as the front allows */
+
+figure { margin: clamp(48px, 8vw, 80px) calc(var(--inset) * -.6) 0; }
+figure img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 22px rgb(43 35 80 / .35)); }
+
 /* Changes */
 
 .changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 30px 52px; margin: 1.4em 0 0; }
