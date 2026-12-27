@@ -19,7 +19,6 @@ void test_copies_settings_and_bundles ()
 	OAK_ASSERT_EQ(path::content(jail.path("New/Global.tmProperties")), "tabSize = 2\n");
 	OAK_ASSERT_EQ(path::content(jail.path("New/Bundles/Mine.tmbundle/info.plist")), "mine");
 	OAK_ASSERT_EQ(path::content(jail.path("New/Managed/LocalIndex.plist")), "index");
-	OAK_ASSERT_EQ(CountBundles(url(jail, "New")), 2);
 
 	// The original stays, and nothing temporary is left
 	OAK_ASSERT_EQ(path::content(jail.path("TextMate/Global.tmProperties")), "tabSize = 2\n");

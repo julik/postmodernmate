@@ -5,7 +5,6 @@ static NSString* const kTextMateIdentifier = @"com.macromates.TextMate"; // The 
 static NSString* const kTextMateName       = @"TextMate";
 
 static BOOL didImport;
-static NSUInteger numberOfBundles;
 static NSError* importError;
 
 NSDictionary* ImportablePreferences (NSDictionary* preferences)
@@ -115,20 +114,6 @@ BOOL CopySupportFolder (NSURL* source, NSURL* destination, NSURL* shippedBundles
 	return ok;
 }
 
-NSUInteger CountBundles (NSURL* supportFolder)
-{
-	NSMutableSet* names = [NSMutableSet set]; // a changed bundle can be in several of these
-	for(NSString* folder in @[ @"Bundles", @"Pristine Copy/Bundles", @"Managed/Bundles" ])
-	{
-		for(NSString* name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[supportFolder.path stringByAppendingPathComponent:folder] error:nil])
-		{
-			if([name.pathExtension.lowercaseString isEqualToString:@"tmbundle"])
-				[names addObject:name];
-		}
-	}
-	return names.count;
-}
-
 BOOL ImportSettingsFromTextMateOnFirstLaunch ()
 {
 	NSFileManager* fm        = NSFileManager.defaultManager;
@@ -157,7 +142,6 @@ BOOL ImportSettingsFromTextMateOnFirstLaunch ()
 	if(preferences.count)
 		[defaults setPersistentDomain:ImportablePreferences(preferences) forName:@APP_IDENTIFIER];
 
-	numberOfBundles = CountBundles(destination);
 	return didImport = YES;
 }
 
@@ -166,9 +150,8 @@ void ShowSettingsImportResult ()
 	NSAlert* alert = [[NSAlert alloc] init];
 	if(didImport)
 	{
-		NSString* bundles = numberOfBundles == 0 ? @"" : [NSString stringWithFormat:@", %lu bundle%s", numberOfBundles, numberOfBundles == 1 ? "" : "s"];
 		alert.messageText     = @"Settings Copied from TextMate";
-		alert.informativeText = [NSString stringWithFormat:@"" APP_NAME " had no settings yet, so it copied your preferences%@, recent projects and clipboard history from TextMate. The bundles it comes with are its own.\n\nTextMate itself was not changed. From now on each app has its own settings.", bundles];
+		alert.informativeText = @"Since this is your first " APP_NAME " run I’ve copied your bundles, preferences and other customizations from your TextMate install. Your current TextMate configuration has not been altered. Enjoy the postmodernity!";
 	}
 	else if(importError)
 	{
