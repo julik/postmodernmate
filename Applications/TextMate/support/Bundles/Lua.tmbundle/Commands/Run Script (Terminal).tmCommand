@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>beforeRunningCommand</key>
+	<string>nop</string>
+	<key>command</key>
+	<string>#!/bin/bash
+# An untitled document is run from a temporary file.
+if [[ -z "$TM_FILEPATH" ]]; then
+	tmp=$(mktemp -t luaInTerm)
+	TM_FILEPATH=$tmp
+fi
+cat &gt;"$TM_FILEPATH"
+
+# Quote for the shell running in the terminal (sh, bash, zsh, fish).
+q () { local s=${1//\'/\'\\\'\'}; printf "'%s'" "$s"; }
+
+"$TM_SUPPORT_PATH/bin/tm_run_in_terminal" "clear; cd $(q "${TM_DIRECTORY:-$HOME}"); $(q "${TM_LUA:-lua}") $(q "$TM_FILEPATH")${tmp:+; rm -f $(q "$tmp")}"
+</string>
+	<key>input</key>
+	<string>document</string>
+	<key>inputFormat</key>
+	<string>text</string>
+	<key>keyEquivalent</key>
+	<string>@R</string>
+	<key>name</key>
+	<string>Run Script (Terminal)</string>
+	<key>outputCaret</key>
+	<string>afterOutput</string>
+	<key>outputFormat</key>
+	<string>text</string>
+	<key>outputLocation</key>
+	<string>discard</string>
+	<key>requiredCommands</key>
+	<array>
+		<dict>
+			<key>command</key>
+			<string>lua</string>
+			<key>locations</key>
+			<array>
+				<string>/opt/homebrew/bin/lua</string>
+				<string>/opt/local/bin/lua</string>
+				<string>/usr/local/bin/lua</string>
+			</array>
+			<key>variable</key>
+			<string>TM_LUA</string>
+		</dict>
+	</array>
+	<key>scope</key>
+	<string>source.lua</string>
+	<key>semanticClass</key>
+	<string>process.external.run.lua</string>
+	<key>uuid</key>
+	<string>C7B74C19-5DB5-47A1-A148-3A1019EF4D96</string>
+	<key>version</key>
+	<integer>2</integer>
+</dict>
+</plist>

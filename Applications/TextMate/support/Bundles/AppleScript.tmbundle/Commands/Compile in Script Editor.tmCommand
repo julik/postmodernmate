@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>beforeRunningCommand</key>
+	<string>nop</string>
+	<key>command</key>
+	<string>#!/bin/bash
+
+osascript - "$(cat)" &lt;&lt;'APPLESCRIPT'
+on run argv
+	tell application "Script Editor"
+		activate
+		set theDocument to make new document
+		tell theDocument
+			set contents to item 1 of argv
+			try
+				check syntax
+			on error error_message number error_number
+				display dialog "Error: " &amp; error_number &amp; ". " &amp; error_message buttons {"OK"} default button 1
+			end try
+		end tell
+	end tell
+end run
+APPLESCRIPT
+</string>
+	<key>input</key>
+	<string>selection</string>
+	<key>inputFormat</key>
+	<string>text</string>
+	<key>keyEquivalent</key>
+	<string>~@b</string>
+	<key>name</key>
+	<string>Compile in Script Editor</string>
+	<key>outputCaret</key>
+	<string>afterOutput</string>
+	<key>outputFormat</key>
+	<string>text</string>
+	<key>outputLocation</key>
+	<string>toolTip</string>
+	<key>scope</key>
+	<string>source.applescript</string>
+	<key>semanticClass</key>
+	<string>process.external.build.applescript</string>
+	<key>uuid</key>
+	<string>E3DD341F-94E6-460C-8EDA-D1184B67866F</string>
+	<key>version</key>
+	<integer>2</integer>
+</dict>
+</plist>

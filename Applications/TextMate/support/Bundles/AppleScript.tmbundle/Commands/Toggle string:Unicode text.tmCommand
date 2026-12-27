@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>beforeRunningCommand</key>
+	<string>nop</string>
+	<key>command</key>
+	<string>#!/usr/bin/env tmruby
+
+# Toggles between a string and the raw data of a Unicode text object, for
+# scripts that must be plain ASCII.
+
+case txt = STDIN.read
+when /\A«data utxt((?:[0-9A-F]{4})+)»(?: as Unicode text)?\z/i
+  print '"' + [$1].pack("H*").force_encoding("UTF-16BE").encode("UTF-8", :invalid =&gt; :replace, :undef =&gt; :replace) + '"'
+when /\A«data utf8((?:[0-9A-F]{2})+)»(?: as Unicode text)?\z/i
+  print '"' + [$1].pack("H*").force_encoding("UTF-8").scrub + '"'
+when /\A"(.*)"\z/m
+  print "«data utf8" + $1.unpack1("H*").upcase + "» as Unicode text"
+else
+  print txt
+end
+</string>
+	<key>fallbackInput</key>
+	<string>scope</string>
+	<key>input</key>
+	<string>selection</string>
+	<key>keyEquivalent</key>
+	<string>^"</string>
+	<key>name</key>
+	<string>Toggle String / «data utf8»</string>
+	<key>output</key>
+	<string>replaceSelectedText</string>
+	<key>scope</key>
+	<string>string.quoted.double.applescript, constant.other.data.utxt.applescript</string>
+	<key>uuid</key>
+	<string>7B6716C8-A890-4803-8C61-5E31F1A4BE63</string>
+</dict>
+</plist>

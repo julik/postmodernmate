@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>beforeRunningCommand</key>
+	<string>nop</string>
+	<key>command</key>
+	<string>#!/usr/bin/env tmruby
+
+script = STDIN.read
+
+if script =~ /\A\s*osascript\s+-e\s*(.*)\z/m
+  script = $1.gsub(/\s+-e\s*/, "\n")
+  script.gsub!(/\\(')|'([^']*)'/, '\1\2')
+  print "${0:", script.gsub(/[$`\\}]/, '\\\\\0'), "}"
+  system("{ sleep .1; osascript -e 'tell app \"System Events\" to keystroke \"[\" using {command down, option down}'; } &gt;/dev/null 2&gt;&amp;1 &amp;") # Indent Selection
+  exit 204 # this signals exit_insert_as_snippet
+else
+  lines = script.lines.map { |line| "-e '#{line.strip.gsub("'") { "'\\''" }}'" }
+  print "osascript " + lines.join(" ")
+end
+</string>
+	<key>fallbackInput</key>
+	<string>line</string>
+	<key>input</key>
+	<string>selection</string>
+	<key>keyEquivalent</key>
+	<string>^H</string>
+	<key>name</key>
+	<string>Toggle AppleScript / osascript</string>
+	<key>output</key>
+	<string>replaceSelectedText</string>
+	<key>scope</key>
+	<string>source.applescript, source.shell</string>
+	<key>uuid</key>
+	<string>B85D7CB4-5A47-4B49-831F-F2CCBFC5F48F</string>
+</dict>
+</plist>

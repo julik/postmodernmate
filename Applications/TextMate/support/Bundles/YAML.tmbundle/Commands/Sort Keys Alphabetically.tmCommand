@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>beforeRunningCommand</key>
+	<string>nop</string>
+	<key>command</key>
+	<string>#!/usr/bin/env tmruby
+text   = STDIN.read
+last   = text.end_with?("\n") ? "" : "\n" # so that the last entry can move up
+indent = text[/^(\s*)\b/, 1].to_s
+print (text + last).split(/^#{indent}(?=\w)/).sort.join(indent).delete_suffix(last)
+</string>
+	<key>input</key>
+	<string>selection</string>
+	<key>keyEquivalent</key>
+	<string></string>
+	<key>name</key>
+	<string>Sort Keys Alphabetically</string>
+	<key>output</key>
+	<string>replaceSelectedText</string>
+	<key>scope</key>
+	<string>source.yaml</string>
+	<key>uuid</key>
+	<string>331791FA-7335-45B9-865E-760D52294D01</string>
+</dict>
+</plist>

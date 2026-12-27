@@ -75,3 +75,59 @@ module BundlesTest
     $stderr, $VERBOSE = old_stderr, old_verbose
   end
 end
+
+# Runs a bundle’s commands the way TextMate does: the script in a temporary
+# file, input on stdin, Bundle Support’s environment, BASH_ENV = bash_init.sh.
+# For tests with a BUNDLE constant.
+module BundlesTest::RunCommand
+  # name: the command’s name or its file name without extension
+  def command (name)
+    Dir.glob(File.join(self.class::BUNDLE, 'Commands', '*')).each do |path|
+      item = OSX::PropertyList.load(File.binread(path))
+      return item if item['name'] == name || File.basename(path, '.*').unicode_normalize == name
+    end
+    flunk "no command named #{name}"
+  end
+
+  # stubs: programs to find first in PATH, name => shell code. $STUB_LOG is a
+  # file to write to; it is returned as the fourth value.
+  def run_command (name, stdin: '', env: {}, stubs: {})
+    code = command(name)['command']
+    code = "#!/bin/bash\n#{code}" unless code.start_with?('#!')
+    Dir.mktmpdir do |tmp|
+      bin, log = File.join(tmp, 'bin'), File.join(tmp, 'log')
+      Dir.mkdir(bin)
+      File.write(log, '')
+      stubs.each { |stub, body| File.write(File.join(bin, stub), "#!/bin/bash\n#{body}\n", perm: 0755) }
+      script = File.join(tmp, 'command')
+      File.write(script, code, perm: 0755)
+      env = {
+        'HOME'              => tmp,
+        'TMPDIR'            => tmp,
+        'STUB_LOG'          => log,
+        'TM_BUNDLED_RUBY'   => RbConfig.ruby,
+        'TM_SUPPORT_PATH'   => BundleSupportTest::SUPPORT,
+        'TM_BUNDLE_SUPPORT' => File.join(self.class::BUNDLE, 'Support'),
+        'TM_THEME_PATH'     => File.join(BundlesTest::DIR, 'Themes.tmbundle', 'Support', 'web-themes'),
+        'TM_CMARK'          => ENV['TM_CMARK'],
+        'TM_MATE'           => '/usr/bin/true',
+        'BASH_ENV'          => BundleSupportTest.lib('bash_init.sh'),
+        'TM_BASH_INIT'      => File.join(tmp, 'none'),
+        'TM_DIRECTORY'      => tmp,
+        'PATH'              => "#{bin}:#{BundleSupportTest::SUPPORT}/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        'LC_CTYPE'          => 'en_US.UTF-8',
+        'RUBYLIB'           => BundleSupportTest.lib(''),
+      }.merge(env)
+      out, err, status = Open3.capture3(env, script, stdin_data: stdin, chdir: tmp, unsetenv_others: true)
+      [ out.force_encoding('UTF-8'), err.force_encoding('UTF-8'), status, File.read(log, encoding: 'UTF-8') ]
+    end
+  end
+
+  # The output of a command that must succeed quietly
+  def output_of (name, **options)
+    out, err, status, = run_command(name, **options)
+    assert_empty err
+    assert_predicate status, :success?
+    out
+  end
+end
