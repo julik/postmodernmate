@@ -1,31 +1,13 @@
-# TextMate (Aaron's version)
+# TextMate
 
-A fork of [textmate/textmate](https://github.com/textmate/textmate)
+A personal fork of [aaron-goody/textmate](https://github.com/aaron-goody/textmate), which is a modernized
+[textmate/textmate](https://github.com/textmate/textmate). What is different here:
 
-TextMate seems to be abandoned and MacroMates currently 404s, so I decided to fork TextMate and modernize it a bit.
+- Requires macOS 15 (Sequoia) and Apple silicon. Nothing needs Rosetta.
+- Bundle commands run on Ruby 4.1, which is embedded in the app. The Ruby tests run on that same Ruby.
+- No software update: there are no binary releases, build it yourself.
 
-My most important goals:
-
-- Removing Intel-specific code to get ahead of Rosetta being removed from macOS
-- Moving the built-in bundles from Ruby 1.8 to a Ruby 4 embedded in TextMate (and keeping it up to date)
-- Generally modernizing things that need modernization.
-- Deciding how to handle things like the repository of bundles and other parts of TextMate that point to the original TextMate's version of these repositories (like auto-updates)
-
-Secondarily to that, I'm hoping to add pet features that I've long wish TextMate had!
-
-Making these changes using Claude Code with close supervision and direction. If software maintained with the help of AI isn't for you, maybe pass on this one! I've been a long time TextMate user and I hate the idea of seeing it die on the vine.
-
-## Download
-
-**[Download the latest release](https://github.com/aaron-goody/textmate/releases/latest)** (`TextMate-X.Y.Z.zip` under Assets; for Apple silicon Macs).
-
-Builds of this fork are on [its GitHub releases](https://github.com/aaron-goody/textmate/releases). They are signed with a Developer ID, notarized, and update themselves (via [Sparkle][]). How releases are made is described in [RELEASING.md](RELEASING.md).
-
-The official TextMate is on [its GitHub releases](https://github.com/textmate/textmate/releases).
-
-## Feedback
-
-For this fork, feel free to open up a GitHub issue or PR. 
+Commands that run your own code use `TM_RUBY` if set (_Preferences_ → _Variables_), else the `ruby` in `PATH`.
 
 ## Screenshot
 
@@ -40,7 +22,7 @@ TextMate builds on Apple Silicon only (arm64; there are no Intel builds).
 To build TextMate, you need:
 
  * [Xcode][] with Icon Composer (Xcode 26 or later) — `actool` and `ictool` build the app and document icons
- * [Ruby][] 4.0.10 — runs `bin/rave`, the build file generator (pinned in `.tool-versions`)
+ * [Ruby][] 4.1.0 — runs `bin/rave`, the build file generator (3.4 works too)
  * [boost][]            — portable C++ source libraries
  * [Cap’n Proto][capnp] — serialization schema compiler (the library itself is in `vendor/capnp`)
  * [multimarkdown][]    — marked-up plain text compiler
@@ -51,7 +33,7 @@ To build TextMate, you need:
 Clone the repository including its submodules, install the libraries and tools with [Homebrew][] (they are listed in `Brewfile`), and build:
 
 ```sh
-git clone --recursive https://github.com/aaron-goody/textmate.git
+git clone --recursive https://github.com/julik/textmate.git
 cd textmate
 brew bundle
 ./configure && ninja TextMate/run
