@@ -1,0 +1,8 @@
+target "${dirname}" {
+	require io
+	headers src/*.h
+	sources src/*.mm
+	tests tests/t_*.mm
+	frameworks Cocoa
+	libraries sqlite3
+}

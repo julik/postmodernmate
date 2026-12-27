@@ -15,6 +15,7 @@ There are no releases and no support here. Please don't bother the TextMate auth
 ## What is different
 
 - Requires macOS 15 (Sequoia) and Apple silicon. Nothing needs Rosetta.
+- All 39 bundles I use come with the app.
 - Bundle commands run on Ruby 4.1, which is embedded in the app. The Ruby tests run on that same Ruby.
 - It is a separate app, so it can be installed and run next to TextMate (see below).
 - No software update: there are no binary releases, build it yourself.
@@ -33,6 +34,8 @@ Commands that run your own code use `TM_RUBY` if set (_Preferences_ → _Variabl
 
 PostmodernMate starts with its own, empty settings. It opens the same files, but only as an alternative: it shows up
 under _Open With_ and takes nothing over until you choose it with _Get Info_ → _Open with_ → _Change All…_.
+
+On its first launch PostmodernMate copies the settings and other bundles of TextMate, and tells you so.
 
 Bundles, `.tm_properties` files and the `TM_*` variables work as in TextMate. Inside bundle commands, `mate` and
 `txmt://` links lead to PostmodernMate.

@@ -86,6 +86,8 @@ trap 'rm -f "$found"' EXIT
 ruby - "$app/Contents" >"$found" <<'RUBY' || error "could not scan the app"
 patterns = %r{com\.macromates\.TextMate|com\.macromates\.auth_server|Application Support/TextMate|/tmp/textmate-|tell app(?:lication)? "TextMate"|open -a TextMate}n
 ignored  = %r{/Resources/About/|/Makefile:|/generate/generate\.rb:|<string>/Users/|ENV\['TM_BUNDLE_SUPPORT'\] = |Application Support/TextMate/Support/lib|: *#}n
+# Its preferences are read on the first launch, see Frameworks/SettingsImport
+ignored  = %r{#{ignored}|\A/MacOS/PostmodernMate:com\.macromates\.TextMate\z}n
 
 Dir.glob(File.join(ARGV[0], '**', '*'), File::FNM_DOTMATCH).each do |path|
   next unless File.file?(path) && !File.symlink?(path)

@@ -23,6 +23,7 @@
 #import <Preferences/Keys.h>
 #import <Preferences/Preferences.h>
 #import <Preferences/TerminalPreferences.h>
+#import <SettingsImport/SettingsImport.h>
 #import <SoftwareUpdate/SoftwareUpdate.h>
 #import <document/OakDocument.h>
 #import <document/OakDocumentController.h>
@@ -483,6 +484,8 @@ BOOL HasDocumentWindow (NSArray* windows)
 
 - (void)applicationWillFinishLaunching:(NSNotification*)aNotification
 {
+	ImportSettingsFromTextMateOnFirstLaunch(); // Before anything reads settings
+
 	if(NSMenu* menu = [self mainMenu])
 		NSApp.mainMenu = menu;
 
@@ -568,6 +571,11 @@ BOOL HasDocumentWindow (NSArray* windows)
 	[OakCommitWindowServer sharedInstance]; // Setup server
 
 	self.didFinishLaunching = YES;
+
+	// Not from a main queue block: that queue would stand still for as long as the alert is up
+	[NSTimer scheduledTimerWithTimeInterval:0 repeats:NO block:^(NSTimer*){
+		ShowSettingsImportResult();
+	}];
 }
 
 - (void)applicationWillResignActive:(NSNotification*)aNotification

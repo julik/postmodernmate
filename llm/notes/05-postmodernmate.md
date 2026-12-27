@@ -73,9 +73,46 @@ with a `txmt://` link each opened their file in PostmodernMate, commands got its
 preference of TextMate changed, and the default apps for 12 file types, folders
 and `txmt://` stayed the same.
 
-Settings are not carried over from TextMate. If you copy its preferences, leave
-out `mateInstallPath` and `mateInstallVersion`: they make PostmodernMate manage
-TextMate's `mate`.
+## Settings from TextMate
+
+`Frameworks/SettingsImport`: without a support folder and without preferences
+(a first launch), the app copies TextMate's and says so in an alert. To do it again,
+quit, delete `~/Library/Application Support/PostmodernMate` and run
+`defaults delete com.stanquette.PostmodernMate`. Left out:
+
+- `mateInstallPath`, `mateInstallVersion`: we would manage TextMate's `mate`.
+- `rmateServerPort`: they can't share a port.
+- `Session*`: both apps would open and autosave the same documents.
+- `Ruby`: TextMate's own Ruby 1.8. We keep gems in a folder of that name.
+- Downloaded bundles that we ship. Ours take precedence, they would be dead weight.
+
+Databases are copied with SQLite's backup API, as TextMate may be running.
+
+A first launch was run with the real settings (2026-12-27): alert shown once, both databases
+intact, no file or preference of TextMate changed.
+
+## Bundles
+
+The app ships julik's bundle set, all 39 that were installed in TextMate, in
+`Applications/TextMate/support/Bundles`. 32 came with the base, already ported. Added from
+the copies TextMate had downloaded, and ported to Ruby 4.1: AppleScript, Docker,
+iCalendar, Lua, Tabular, Textile and YAML. The base dropped three commands of the
+32: Google Calculator (Math), svnmerge.py (Subversion) and Update Notification (TextMate).
+
+Changed in the seven, beyond the port:
+
+- AppleScript: Run and Compile share `Support/lib/applescript_error.rb`; error
+  positions count characters, not bytes. The Script Editor commands pass text as an
+  argument and no longer lose non-MacRoman characters. Dead links point to Apple's archive.
+- Lua: finds Homebrew's `lua` and `luac`; Run Script (Terminal) honours `TM_TERMINAL`.
+  Check Syntax no longer prints a literal `${TM_LUAC:-luac}`, and also finds the error line
+  when `luac` reports itself with its full path.
+- Textile: RedCloth 3.0.4 closed nested lists in the wrong order and mangled `\1` in text.
+- YAML: Convert to Ruby no longer creates arbitrary objects from the document; Add list
+  item escapes `$`; Sort Keys copes with a missing final newline.
+
+`BundlesTest::RunCommand` in `tests/bundles/helper.rb` runs a command as the app does,
+with stubs for programs such as `open`.
 
 ## Icon
 
