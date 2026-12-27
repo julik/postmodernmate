@@ -2,6 +2,8 @@
 
 Notes for agents working on this TextMate fork. Upstream (`textmate/textmate`) has been dormant since 2021; this fork is being modernized.
 
+What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as you go.
+
 ## Build
 - Deps: `Brewfile` (`brew bundle`; keep it in sync with what the build needs); `git submodule update --init --recursive`. `bin/setup_machine` sets up a whole machine (idempotent: Xcode checks, Brewfile, asdf Ruby, submodules, gh; `--release` adds the keychain secrets).
 - `local.rave` (gitignored) points at Homebrew's headers: `add FLAGS "-I/opt/homebrew/include"`; `./configure` writes it (using `brew --prefix`) if missing. No `-L`: nothing may link with Homebrew's libraries (the app must run without Homebrew; `bin/release` checks). Only headers (boost, sparsehash) and tools (capnp, ragel, multimarkdown, ninja) come from there.
