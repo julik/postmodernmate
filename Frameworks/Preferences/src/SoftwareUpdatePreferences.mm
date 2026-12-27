@@ -115,46 +115,23 @@
 	NSTextField* lastCheckTextField        = OakCreateLabel(@"Some time ago");
 	NSButton* checkNowButton               = [NSButton buttonWithTitle:@"Check Now" target:self.softwareUpdateController action:@selector(checkForUpdate:)];
 
-	NSButton* submitCrashReportsCheckBox   = OakCreateCheckBox(@"Submit to MacroMates");
-
-	NSTextField* contactTextField          = [NSTextField textFieldWithString:@"Anonymous"];
-
-	NSFont* smallFont = [NSFont messageFontOfSize:[NSFont systemFontSizeForControlSize:NSControlSizeSmall]];
-	contactTextField.font        = smallFont;
-	contactTextField.controlSize = NSControlSizeSmall;
-
-	NSStackView* contactStackView = [NSStackView stackViewWithViews:@[
-		OakCreateLabel(@"Contact:", smallFont), contactTextField
-	]];
-	contactStackView.alignment  = NSLayoutAttributeFirstBaseline;
-	contactStackView.edgeInsets = { .left = 18 };
-	[contactStackView setHuggingPriority:NSLayoutPriorityDefaultHigh-1 forOrientation:NSLayoutConstraintOrientationVertical];
-
 	NSGridView* gridView = [NSGridView gridViewWithViews:@[
 		@[ OakCreateLabel(@"Software update:"),        checkAutomaticallyCheckBox        ],
 		@[ NSGridCell.emptyContentView,                downloadAutomaticallyCheckBox     ],
 		@[ ],
 		@[ OakCreateLabel(@"Last check:"),             lastCheckTextField                ],
 		@[ NSGridCell.emptyContentView,                checkNowButton                    ],
-		@[ ],
-		@[ OakCreateLabel(@"Crash reports:"),          submitCrashReportsCheckBox        ],
-		@[ NSGridCell.emptyContentView,                contactStackView                  ],
 	]];
 
-	[contactTextField.trailingAnchor constraintEqualToAnchor:downloadAutomaticallyCheckBox.trailingAnchor].active = YES;
-
-	self.view = OakSetupGridViewWithSeparators(gridView, { 2, 5 });
+	self.view = OakSetupGridViewWithSeparators(gridView, { 2 });
 
 	[checkAutomaticallyCheckBox    bind:NSValueBinding      toObject:self.softwareUpdateController                         withKeyPath:@"automaticallyChecksForUpdates"                                                  options:nil];
 	[downloadAutomaticallyCheckBox bind:NSValueBinding      toObject:self.softwareUpdateController                         withKeyPath:@"automaticallyDownloadsUpdates"                                                  options:nil];
 	[lastCheckTextField           bind:NSValueBinding       toObject:self                                                  withKeyPath:@"lastCheckDescription"                                                           options:nil];
-	[submitCrashReportsCheckBox   bind:NSValueBinding       toObject:NSUserDefaultsController.sharedUserDefaultsController withKeyPath:[NSString stringWithFormat:@"values.%@", kUserDefaultsDisableCrashReportingKey]   options:@{ NSValueTransformerNameBindingOption: NSNegateBooleanTransformerName }];
-	[contactTextField             bind:NSValueBinding       toObject:NSUserDefaultsController.sharedUserDefaultsController withKeyPath:[NSString stringWithFormat:@"values.%@", kUserDefaultsCrashReportsContactInfoKey] options:nil];
 
 	[checkAutomaticallyCheckBox    bind:NSEnabledBinding    toObject:self.softwareUpdateController                         withKeyPath:@"available"                                                                      options:nil];
 	[downloadAutomaticallyCheckBox bind:NSEnabledBinding    toObject:self.softwareUpdateController                         withKeyPath:@"available"                                                                      options:nil];
 	[downloadAutomaticallyCheckBox bind:@"enabled2"         toObject:self.softwareUpdateController                         withKeyPath:@"automaticallyChecksForUpdates"                                                  options:nil];
 	[checkNowButton                bind:NSEnabledBinding    toObject:self.softwareUpdateController                         withKeyPath:@"canCheckForUpdates"                                                             options:nil];
-	[contactTextField             bind:NSEnabledBinding     toObject:NSUserDefaultsController.sharedUserDefaultsController withKeyPath:[NSString stringWithFormat:@"values.%@", kUserDefaultsDisableCrashReportingKey]   options:@{ NSValueTransformerNameBindingOption: NSNegateBooleanTransformerName }];
 }
 @end

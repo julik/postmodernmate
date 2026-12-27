@@ -563,7 +563,7 @@ BOOL HasDocumentWindow (NSArray* windows)
 	[AboutWindowController showChangesIfUpdated];
 
 	[CrashReporter.sharedInstance applicationDidFinishLaunching:aNotification];
-	[CrashReporter.sharedInstance postNewCrashReportsToURLString:[NSString stringWithFormat:@"%s/crashes", REST_API]];
+	// Crash reports are not sent: they would go to MacroMates, who did not make this app
 
 	[OakCommitWindowServer sharedInstance]; // Setup server
 
