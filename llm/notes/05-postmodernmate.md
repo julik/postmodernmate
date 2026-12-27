@@ -80,6 +80,8 @@ TextMate's `mate`.
 ## Icon
 
 `Applications/TextMate/AppIcon/generate_app_icon.py` draws it: a writing tablet
-with the broken pediment of the AT&T Building, a pen that is a fluted column, and
-squiggles after Sottsass' Bacterio laminate. The daisy in the pediment is the nod to
-TextMate. It is our own drawing, no artwork of TextMate is in it.
+with the broken pediment of the AT&T Building, and a pen that is a fluted column.
+Few, large shapes on a plain background: a first version with a Memphis pattern
+and black outlines was noise at Dock size. No artwork of TextMate is in it.
+
+The Dock caches icons. If it shows an old one after a rebuild: `killall Dock`.

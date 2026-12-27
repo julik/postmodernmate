@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Generate AppIcon.icon, PostmodernMate’s app icon (an Icon Composer document).
 
-A writing tablet and a pen, by way of postmodernism: the tablet has the broken
-pediment of Philip Johnson’s AT&T Building and stands on a plinth, the pen is a
-fluted column, and the squiggles come from Ettore Sottsass’ Bacterio laminate
-for Memphis. The daisy in the pediment is a nod to TextMate’s icon.
+A writing tablet and a pen, by way of postmodernism: the tablet is a building
+with the broken pediment of Philip Johnson’s AT&T Building, the pen is a fluted
+column. Few, large, flat shapes and a plain background, so it stays readable at
+Dock size and below.
 
-It is drawn as three SVG layers so Liquid Glass gives them depth: pen, tablet
-and squiggles, each with a dark mode variant, on a light or dark background.
-macOS cuts it to the rounded square.
+It is drawn as two SVG layers so Liquid Glass gives them depth: pen and tablet,
+each with a dark mode variant, on a light or dark background. macOS cuts it to
+the rounded square.
 
 AppIcon.icon is checked in; change this script and run it again rather than
 editing the SVGs:
@@ -24,139 +24,81 @@ Note: icon.json uses only the *-specializations keys (fill-specializations,
 image-name-specializations). A plain ‘fill’ or ‘image-name’ next to them
 wins over the dark mode specialization.
 """
-import json, math, os, random, sys
+import json, os, sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'AppIcon.icon')
 SIZE = 1024
 
-INK = '#17131f'
-
 PALETTES = {
 	'light': {
-		'squiggle': INK,
-		'page':     '#fff6e0',
-		'side':     '#8e3fd1',
-		'cornice':  '#ff7fb2',
-		'plinth':   ('#ff7fb2', '#3b6bff'),
-		'text':     ('#ff4b3e', '#3b6bff', '#8e3fd1', '#12a594'),
-		'petal':    '#d65cf0',
-		'barrel':   ('#ffd02e', '#f59a00'),
-		'capital':  '#3b6bff',
-		'ball':     '#ff4b3e',
-		'wood':     '#ffe2b8',
-		'check':    '#ffffff',
+		'page':    '#fff8e8',
+		'side':    '#7b3fc4',
+		'sphere':  '#c65be8',
+		'cornice': '#ff7fa8',
+		'text':    '#2b2350',
+		'accent':  '#c65be8',
+		'shaft':   ('#ffcf33', '#f2a900'),
+		'capital': '#ff5a4a',
+		'wood':    '#ffe3bd',
+		'lead':    '#2b2350',
 	},
 	'dark': {
-		'squiggle': '#5ce0c6',
-		'page':     '#efe3c8',
-		'side':     '#7a2fc0',
-		'cornice':  '#f0639b',
-		'plinth':   ('#f0639b', '#3560ee'),
-		'text':     ('#e93f33', '#3560ee', '#7a2fc0', '#0e8f80'),
-		'petal':    '#c64be2',
-		'barrel':   ('#ffc71f', '#e58a00'),
-		'capital':  '#4a78ff',
-		'ball':     '#ff4b3e',
-		'wood':     '#f3d3a4',
-		'check':    '#f4ecff',
+		'page':    '#f3e9d2',
+		'side':    '#6a35b0',
+		'sphere':  '#c65be8',
+		'cornice': '#f0709a',
+		'text':    '#2b2350',
+		'accent':  '#b04bd4',
+		'shaft':   ('#ffc928', '#e79f00'),
+		'capital': '#ff5a4a',
+		'wood':    '#f5d6aa',
+		'lead':    '#2b2350',
 	},
 }
-
-STROKE = 16  # outlines
-
 
 def svg (body):
 	return f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIZE}" height="{SIZE}" viewBox="0 0 {SIZE} {SIZE}">' + ''.join(body) + '</svg>\n'
 
-def rect (x, y, w, h, fill, stroke=STROKE):
-	outline = f' stroke="{INK}" stroke-width="{stroke}" stroke-linejoin="round"' if stroke else ''
-	return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"{outline}/>'
+def rect (x, y, w, h, fill, r=0):
+	return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>'
 
-def path (d, fill='none', stroke=INK, width=STROKE):
-	return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"/>'
+def shape (d, fill):
+	return f'<path d="{d}" fill="{fill}"/>'
 
-def squiggles (pal):
-	"""Bacterio: short fat worms on a jittered grid, some beyond the edge."""
-	rnd  = random.Random(1978)
-	step = 146
-	body = []
-	for row in range(-1, 9):
-		for col in range(-1, 9):
-			x = (col + 0.5 * (row % 2)) * step + rnd.uniform(-20, 20)
-			y = row * step * 0.88 + rnd.uniform(-20, 20)
-			a, b = rnd.uniform(30, 42), rnd.uniform(24, 36)
-			d = f'M {-a:.0f} 0 C {-a*0.6:.0f} {-b*1.6:.0f} {-a*0.1:.0f} {-b*1.2:.0f} 0 0 S {a*0.7:.0f} {b*1.5:.0f} {a:.0f} {-b*0.2:.0f}'
-			body.append(f'<g transform="translate({x:.0f} {y:.0f}) rotate({rnd.uniform(0, 360):.0f})">' + path(d, stroke=pal['squiggle'], width=19) + '</g>')
-	return svg(body)
-
-def daisy (pal, x, y, radius):
-	petals = 8
-	body = [f'<g transform="translate({x} {y})">']
-	for i in range(petals):
-		body.append(f'<ellipse cx="0" cy="{-radius*0.6:.0f}" rx="{radius*0.27:.0f}" ry="{radius*0.4:.0f}" transform="rotate({i * 360 / petals})" fill="{pal["petal"]}" stroke="{INK}" stroke-width="11"/>')
-	body.append(f'<circle r="{radius*0.33:.0f}" fill="{pal["barrel"][0]}" stroke="{INK}" stroke-width="11"/></g>')
-	return ''.join(body)
+def line (d, color, width):
+	return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>'
 
 def tablet (pal):
-	W, TOP, BOTTOM = 270, -170, 300  # half the width, shoulders, foot
-	NOTCH, PEAK = 98, -335
-	outline = f'M {-W} {BOTTOM} V {TOP} L {-NOTCH} {PEAK} A {NOTCH} {NOTCH} 0 0 0 {NOTCH} {PEAK} L {W} {TOP} V {BOTTOM} Z'
-	red, blue, purple, green = pal['text']
-
-	def wave (x, y, count, half, height, color):
-		d = f'M {x} {y}' + ''.join(f' q {half/2} {-height if i % 2 == 0 else height} {half} 0' for i in range(count))
-		return path(d, stroke=color, width=26)
-
-	def zigzag (x, y, count, half, height, color):
-		d = f'M {x} {y}' + ''.join(f' l {half} {-height if i % 2 == 0 else height}' for i in range(count))
-		return path(d, stroke=color, width=24)
-
-	def bar (x, y, length, color):
-		return path(f'M {x} {y} h {length}', stroke=color, width=30)
-
+	L, R, EAVES, FOOT = 186, 706, 372, 850
+	MID, NOTCH, PEAK = (L + R) / 2, 92, 208
+	front = f'M {L} {FOOT} V {EAVES} L {MID - NOTCH} {PEAK} A {NOTCH} {NOTCH} 0 0 0 {MID + NOTCH} {PEAK} L {R} {EAVES} V {FOOT} Z'
+	depth = 48  # the side of the slab: the roof slope and the right wall, moved right
+	side  = f'M {MID + NOTCH} {PEAK} h {depth} L {R + depth} {EAVES} V {FOOT} H {R} Z'
 	return svg([
-		'<g transform="translate(468 534) rotate(-7) scale(0.97)">',
-		# the hard shadow of the slab, and the plinth it stands on
-		f'<g transform="translate(40 26)">{path(outline, fill=pal["side"])}</g>',
-		rect(-W - 34, BOTTOM, 2*W + 108, 54, pal['plinth'][0]),
-		rect(-W - 74, BOTTOM + 54, 2*W + 188, 58, pal['plinth'][1]),
-		path(outline, fill=pal['page']),
-		rect(-W, TOP, 2*W, 44, pal['cornice']),
-		# text
-		bar(-205, -70, 120, red), bar(-30, -70, 210, blue),
-		wave(-145, 5, 6, 46, 46, purple),
-		bar(-145, 75, 60, green), bar(-30, 75, 110, red),
-		zigzag(-145, 162, 5, 34, 36, blue),
-		bar(-205, 230, 170, INK),
-		daisy(pal, 0, PEAK - 18, 104),
-		'</g>',
+		shape(side, pal['side']),
+		f'<circle cx="{MID}" cy="{PEAK - 8}" r="62" fill="{pal["sphere"]}"/>',
+		shape(front, pal['page']),
+		rect(L, EAVES, R - L, 46, pal['cornice']),
+		line(f'M {L + 76} 512 H {L + 380}', pal['text'], 40),
+		line(f'M {L + 76} 622 ' + ' '.join(f'q 32 {-62 if i % 2 == 0 else 62} 64 0' for i in range(4)), pal['accent'], 40),
+		line(f'M {L + 76} 732 H {L + 216}', pal['text'], 40),
 	])
 
 def pen (pal):
-	H = 58  # half the width
-	light, deep = pal['barrel']
+	H = 66  # half the width
+	light, deep = pal['shaft']
 	body = [
-		'<g transform="translate(548 742) rotate(35)">',
-		# nib
-		path(f'M {-H} -128 L 0 0 L {H} -128 Z', fill=pal['wood']),
-		path('M -19 -42 L 0 0 L 19 -42 Z', fill=INK),
+		'<g transform="translate(520 800) rotate(38)">',
+		shape(f'M {-H} -150 L 0 0 L {H} -150 Z', pal['wood']),
+		shape(f'M {-H * 0.36:.0f} -54 L 0 0 L {H * 0.36:.0f} -54 Z', pal['lead']),
+		rect(-H, -540, 2 * H, 392, light),
 	]
-	# checked ferrule
-	cell = 2 * H / 4
-	body.append(rect(-H, -186, 2*H, 58, pal['check']))
-	for row in range(2):
-		for col in range(4):
-			if (row + col) % 2 == 0:
-				body.append(rect(-H + col*cell, -186 + row*29, cell, 29, INK, stroke=0))
-	# fluted shaft
-	body.append(rect(-H, -506, 2*H, 320, light))
-	for x in (-30, 0, 30):
-		body.append(path(f'M {x} -472 V -220', stroke=deep, width=15))
-	# capital, and a ball because it is 1981
+	for x in (-H + 22, -11, H - 44):  # flutes
+		body.append(rect(x, -506, 22, 324, deep, 11))
 	body += [
-		rect(-H - 14, -542, 2*H + 28, 36, pal['check']),
-		rect(-H - 32, -586, 2*H + 64, 44, pal['capital']),
-		f'<circle cx="0" cy="-640" r="54" fill="{pal["ball"]}" stroke="{INK}" stroke-width="{STROKE}"/>',
+		rect(-H - 16, -166, 2 * H + 32, 34, pal['capital'], 6),
+		rect(-H - 16, -572, 2 * H + 32, 34, pal['capital'], 6),
+		rect(-H - 38, -618, 2 * H + 76, 48, pal['capital'], 6),
 		'</g>',
 	]
 	return svg(body)
@@ -165,7 +107,7 @@ ASSETS = os.path.join(OUT, 'Assets')
 os.makedirs(ASSETS, exist_ok=True)
 for name, pal in PALETTES.items():
 	suffix = '' if name == 'light' else '-dark'
-	for layer_name, draw in { 'pen': pen, 'tablet': tablet, 'squiggles': squiggles }.items():
+	for layer_name, draw in { 'pen': pen, 'tablet': tablet }.items():
 		with open(os.path.join(ASSETS, f'{layer_name}{suffix}.svg'), 'w') as f:
 			f.write(draw(pal))
 
@@ -188,9 +130,8 @@ icon = {
 		{ 'appearance': 'dark', 'value': { 'linear-gradient': [ 'display-p3:0.17,0.10,0.30,1.00', 'display-p3:0.09,0.05,0.18,1.00' ] } },
 	],
 	'groups': [
-		group('Pen',       'pen',       True,  0.5),
-		group('Tablet',    'tablet',    True,  0.4),
-		group('Squiggles', 'squiggles', False, 0),
+		group('Pen',    'pen',    True, 0.5),
+		group('Tablet', 'tablet', True, 0.4),
 	],
 	'supported-platforms': { 'squares': [ 'macOS' ] },
 }

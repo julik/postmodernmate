@@ -72,33 +72,6 @@
         "value": 0.5
       },
       "specular": true
-    },
-    {
-      "name": "Squiggles",
-      "layers": [
-        {
-          "name": "squiggles",
-          "glass": false,
-          "image-name-specializations": [
-            {
-              "value": "squiggles.svg"
-            },
-            {
-              "appearance": "dark",
-              "value": "squiggles-dark.svg"
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0
-      },
-      "translucency": {
-        "enabled": false,
-        "value": 0.5
-      },
-      "specular": false
     }
   ],
   "supported-platforms": {
