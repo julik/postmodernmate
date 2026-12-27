@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Notes for agents working on this TextMate fork. Upstream (`textmate/textmate`) has been dormant since 2021; this fork is being modernized.
+Notes for agents working on this TextMate fork. The app it builds is called PostmodernMate, a separate app that can run next to TextMate; source folders and ninja targets are still called TextMate. Upstream (`textmate/textmate`) has been dormant since 2021; this fork is being modernized.
 
 What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as you go.
 
@@ -19,14 +19,18 @@ What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as 
 - Never run two `ninja` processes at once in this checkout (e.g. parallel agents): they share `.ninja_log`/`.ninja_deps` and the build dir. Use a separate worktree + `-b` builddir instead.
 - The first `ninja TextMate` also builds the embedded Ruby (about 1–2 minutes, needs network access for the source tarballs) and fetches Sparkle; see "Embedded Ruby" and "Software update".
 
+## Identity
+- `APP_NAME` / `APP_IDENTIFIER` in the root `default.rave`. In code use the macros of the same name, in plists `${APP_NAME}`; never write “TextMate” or `com.macromates.TextMate` in a path, identifier or `tell app`. `bin/check_identity` (part of `ninja test`) checks the built app. Details, and what is shared with TextMate on purpose: `llm/notes/05-postmodernmate.md`.
+- Never launch a build made before the rename: it shares TextMate's socket, session and settings.
+
 ## Embedded Ruby
-- TextMate.app contains its own Ruby in `Contents/SharedSupport/Ruby` (`bin/ruby`, `lib/ruby/…`, about 38 MB) for bundle commands; `TM_BUNDLED_RUBY` (`Applications/TextMate/resources/Default.tmProperties`) points at it.
+- The app contains its own Ruby in `Contents/SharedSupport/Ruby` (`bin/ruby`, `lib/ruby/…`, about 38 MB) for bundle commands; `TM_BUNDLED_RUBY` (`Applications/TextMate/resources/Default.tmProperties`) points at it.
 - `bin/build_ruby «dest» «workdir»` builds it: Ruby, OpenSSL and libyaml from release tarballs pinned by SHA-256, in an empty environment (no Homebrew, no asdf). OpenSSL and libyaml are linked statically into their extensions; zlib and libffi are the system's. Root certificates come from macOS (`/etc/ssl/cert.pem`). No YJIT/ZJIT. The tree is relocatable (`--enable-load-relative`) and pruned (no headers, docs, `rbs`/`debug`/`typeprof`; only `ruby` and `gem` in `bin`).
 - To update a version: change `*_VERSION` and `*_SHA256` at the top of `bin/build_ruby` (checksums from the project's release announcement), run `ninja TextMate` and `ninja TextMate/check_ruby`. A new Ruby minor version changes paths such as `lib/ruby/4.0.0`, nothing in the repo hardcodes them.
 - Build integration is the `embed bin/build_ruby "SharedSupport/Ruby" "bin/ruby"` line in `Applications/TextMate/default.rave` (documented at `Target.embedded` in `bin/rave`): the script's output goes to `«builddir»/_Embed/build_ruby` (shared by debug and release; downloads and `build.log` in `build_ruby.work` next to it), then `bin/embed_tree` copies it into the app and signs each Mach-O file before the app is signed. Ninja reruns the script only when `bin/build_ruby` changes, and the script itself does nothing if its content (not just its mtime) is what the tree was built from. Force a rebuild by deleting `«builddir»/_Embed`.
 - Signing: everything gets the hardened runtime. With the ad-hoc identity (`CS_IDENTITY "-"`) `ruby` also gets the `disable-library-validation` entitlement, because ad-hoc signatures have no Team ID and library validation would reject Ruby's own extensions; with a real identity it gets no entitlements. Gems with native extensions that a user compiles are therefore not loadable in a properly signed build — by design, see "No native code" below.
-- Gems: RubyGems is patched via `rubygems/defaults/operating_system.rb` (written by `bin/build_ruby`) to use `~/Library/Application Support/TextMate/Ruby/«abi»` instead of `~/.gem`, and to install there by default, so nothing writes into the signed app bundle.
-- `ninja TextMate/check_ruby` (`bin/check_ruby path/to/TextMate.app`, also part of `ninja test`) verifies all of the above on the built app: linkage (system libraries only), signatures, running from a copy in another location through `tmruby` with a hostile Ruby environment.
+- Gems: RubyGems is patched via `rubygems/defaults/operating_system.rb` (written by `bin/build_ruby`) to use `~/Library/Application Support/PostmodernMate/Ruby/«abi»` instead of `~/.gem`, and to install there by default, so nothing writes into the signed app bundle.
+- `ninja TextMate/check_ruby` (`bin/check_ruby path/to/PostmodernMate.app`, also part of `ninja test`) verifies all of the above on the built app: linkage (system libraries only), signatures, running from a copy in another location through `tmruby` with a hostile Ruby environment.
 
 ## Software update (Sparkle)
 - Disabled in this fork: the feed URL and key are empty, else the app would replace itself with aaron-goody’s builds. The rest of this section applies once they are set.
@@ -39,7 +43,7 @@ What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as 
 - Tools that bundle commands run and that talk back to TextMate (`commit` for CommitWindow, Dialog's `tm_dialog`, Dialog2's `tm_dialog2`) use `Frameworks/ipc`: property lists over a Unix domain socket in the per-user temporary folder (`ipc::socket_path`), named with TextMate's pid. This replaced NSConnection (Distributed Objects). The server side runs its handler on the main run loop in the common modes, so requests are also served during modal sessions (Dialog's modal nibs rely on that).
 - `ipc` must stay plain C++: the Dialog plug-ins link it too, and an Objective-C class defined in both a plug-in and the app is ambiguous at runtime.
 - How each tool finds its socket: `commit` uses `TM_PID`; the Dialog plug-ins `setenv` `DIALOG_PORT_NAME` / `DIALOG_1_PORT_NAME` (now socket paths), which bundle commands inherit.
-- To test without a second TextMate (it would take over `mate`'s socket in `/tmp`), load the `.tmplugin` bundles from a small host program and run the tools against it with those variables set.
+- To test without a second PostmodernMate (it would take over `pmate`'s socket in `/tmp`), load the `.tmplugin` bundles from a small host program and run the tools against it with those variables set.
 
 ## HTML output
 - `Frameworks/HTMLOutput` shows command output in a WKWebView (`HOBrowserView` + `HOWebView`: find, View Source, navigation policy, JS panels, status bar). OakCommand hands over the pipe as the `fileHandle` property of an `NSURLRequest`; `OakHTMLOutputView` loads `resources/HTMLOutputShell.html` (a `file:` page, so output can use `file:` style sheets, scripts and images) and streams the output into it with `document.write()`, one write in flight at a time. Stopping kills the command's process group.
@@ -48,10 +52,10 @@ What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as 
 - Testing in a test build: launch its binary with `-disableSessionRestore YES` (a rebuild changes the ad-hoc signature, and restoring documents from protected folders then blocks on a TCC prompt; it also leaves the shared session alone). Markdown Preview runs a page with the API enabled (CommonMark ends a raw HTML block at a blank line); HTML's Web Preview has it disabled.
 
 ## Quick Look
-- `Applications/QuickLook`: two app extensions in `TextMate.app/Contents/PlugIns` (they replaced the `.qlgenerator`, which macOS 15+ no longer loads): `QuickLookPreview` (data-based `QLPreviewProvider` returning RTF) and `QuickLookThumbnail` (`QLThumbnailProvider`), both linking `QuickLookHighlight` (bundle index + highlighting, `src/highlight.mm`). 
-- Sandboxed (`Entitlements.plist`): read-only exceptions for `~/Library/Application Support/TextMate`, `~/Library/Caches/com.macromates.TextMate` (bundle index cache) and the `com.macromates.TextMate` preferences (theme). The app's own bundles are found through `oak::application_t::set_path` (the containing app).
+- `Applications/QuickLook`: two app extensions in the app's `Contents/PlugIns` (they replaced the `.qlgenerator`, which macOS 15+ no longer loads): `QuickLookPreview` (data-based `QLPreviewProvider` returning RTF) and `QuickLookThumbnail` (`QLThumbnailProvider`), both linking `QuickLookHighlight` (bundle index + highlighting, `src/highlight.mm`). 
+- Sandboxed (`Entitlements.plist`): read-only exceptions for `~/Library/Application Support/PostmodernMate`, `~/Library/Caches/com.stanquette.PostmodernMate` (bundle index cache) and the `com.stanquette.PostmodernMate` preferences (theme). The app's own bundles are found through `oak::application_t::set_path` (the containing app).
 - Quick Look matches `QLSupportedContentTypes` exactly, not by conformance, so both Info.plists list every text type TextMate opens; `ninja QuickLookHighlight/ruby_test` keeps them in sync with `CFBundleDocumentTypes`. For types conforming to `public.plain-text` the system's own thumbnail extension still wins; previews are ours.
-- Testing: LaunchServices ignores extensions of apps in temporary directories (`/tmp`), and `qlmanage -t/-p` don't show what Finder does. Register a build with `lsregister -f -R -trusted «app»`, drive `QLThumbnailGenerator`/`QLPreviewPanel` from a small test program, and read `log show --info --predicate 'subsystem == "com.macromates.TextMate.QuickLook"'`. Rebuilding re-signs the extensions and kills running extension processes, as it does the app.
+- Testing: LaunchServices ignores extensions of apps in temporary directories (`/tmp`), and `qlmanage -t/-p` don't show what Finder does. Register a build with `lsregister -f -R -trusted «app»`, drive `QLThumbnailGenerator`/`QLPreviewPanel` from a small test program, and read `log show --info --predicate 'subsystem == "com.stanquette.PostmodernMate.QuickLook"'`. Rebuilding re-signs the extensions and kills running extension processes, as it does the app.
 
 ## Releases
 - `bin/release --bump patch|minor|major` (or `--version X.Y.Z`; `--no-publish`, `--skip-notarize` for testing; `--check` to verify a machine): builds in `~/build/textmate-release` with `TEXTMATE_VERSION`/`TM_CS_IDENTITY` set, runs `ninja test`, checks arch/linkage/signature, notarizes (`notarytool`, keychain profile `textmate-notary`) and staples, zips, signs with Sparkle's key (keychain), writes `appcast.xml` + notes, publishes a GitHub release `vX.Y.Z` (draft first). Human setup and runner docs: `RELEASING.md` (machines are disposable: rebuilt from backups of the Developer ID `.p12` and Sparkle key with `bin/setup_machine --release`).
@@ -69,7 +73,7 @@ What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as 
 - `ninja TextMate/check_arch` (or `bin/check_arch [--strict] path…`) audits Mach-O files: error if no arm64 slice (needs Rosetta), warning (error with `--strict`) if Intel/PPC slices are present. Goal: ship no Intel code — Apple is ending Rosetta.
 
 ## Bundles shipped in the app
-- Bundles we maintain live in `Applications/TextMate/support/Bundles/` and are copied to `TextMate.app/Contents/SharedSupport/Bundles`: Bundle Support (provides `$TM_SUPPORT_PATH`) and upstream's mandatory + default bundles (Source, Text, C, Git, Ruby, …), vendored from `github.com/textmate/*.tmbundle` (base revisions in the "Vendor Bundle Support" / "Vendor TextMate’s default bundles" commits) and being ported off Ruby 1.8 and Intel-only binaries.
+- Bundles we maintain live in `Applications/TextMate/support/Bundles/` and are copied to the app's `Contents/SharedSupport/Bundles`: Bundle Support (provides `$TM_SUPPORT_PATH`) and upstream's mandatory + default bundles (Source, Text, C, Git, Ruby, …), vendored from `github.com/textmate/*.tmbundle` (base revisions in the "Vendor Bundle Support" / "Vendor TextMate’s default bundles" commits) and being ported off Ruby 1.8 and Intel-only binaries.
 - `BundlesManager` treats bundles found in the app as built in (installed, never downloaded/updated/uninstalled). There is no DefaultBundles.tbz anymore.
 - Ninja can't express `|` in paths: bundle item file names use `¦` instead (items are identified by UUID, not file name).
 - Load order (`Frameworks/bundles/src/locations.cc`): user dir → Pristine Copy → app `SharedSupport` → `Managed` → `/Library`. First non-delta copy of a UUID wins, so the app's copies eclipse downloaded ones.
@@ -85,9 +89,9 @@ What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as 
 - Ruby 4 pitfalls seen so far: `ERB.new(str, 0, '-')` → `ERB.new(str, trim_mode: '-')`; `require 'cgi'` is gone (use `cgi/escape`); `Kernel#open("|cmd")` is gone (use `IO.popen([cmd, *args])`); string literals are "chilled" (mutating them or setting ivars on them warns — use `+''`); backtraces quote with `'…'` not `` `…' ``; byte-wise `each_byte` + `\xNN` regex string handling must become character-based; `Array#to_s` no longer joins (use `join`). New in 4.1: `Symbol#to_s` is frozen, `String#crypt` is deprecated, `net/ftp` and `net/pop` are gone.
 
 ## Known issues
-- Ninja re-signs the standalone tools (mate, tm_query, …) and therefore the app on every run, even when nothing changed, so `ninja test` always reruns `check_ruby`.
+- Ninja re-signs the standalone tools (pmate, tm_query, …) and therefore the app on every run, even when nothing changed, so `ninja test` always reruns `check_ruby`.
 - Builds are arm64-only (intentionally; no Intel support planned). Universal builds and notarization were configured in `local-orig.rave` (upstream author's Nix-based release setup, superseded by `bin/release`).
-- Bundles not shipped in the app are still downloaded from upstream's index (api.textmate.org) into `~/Library/Application Support/TextMate/Managed/Bundles`; many use `ruby18` and some ship Intel-only helpers. The owner ports their own bundles separately.
+- Bundles not shipped in the app are still downloaded from upstream's index (api.textmate.org) into `~/Library/Application Support/PostmodernMate/Managed/Bundles`; many use `ruby18` and some ship Intel-only helpers. The owner ports their own bundles separately.
 
 ## Code style
 - C++/ObjC++: tabs, tab width 3; `*.h` are ObjC++
