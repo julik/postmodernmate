@@ -108,10 +108,7 @@ class StashController < ApplicationController
   protected
     def select_stash(options={})
       options = {:title => "Select stash", :prompt => "Select a stash", :items => git.stash.list.map{|s| "#{s[:id]} - #{s[:description]}"}}.merge(options)
-      TextMate::UI.request_item(options) do |stash_id|
-        selected_stash_entry = git.stash.list.find { |s| s[:id].to_i == stash_id.to_i }
-        return selected_stash_entry
-      end
-      nil
+      stash_id = pick_item(options, "<p>There are no stashes.</p>")
+      git.stash.list.find { |s| s[:id].to_i == stash_id.to_i }
     end
 end

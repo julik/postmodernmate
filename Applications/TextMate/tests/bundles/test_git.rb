@@ -938,6 +938,32 @@ class TestGitCommands < Minitest::Test
     assert_includes out, 'Nothing to push.'
   end
 
+  # These used to show an empty window
+  def test_no_remote
+    { 'Push' => 'push to', 'Fetch' => 'fetch from', 'Pull' => 'pull from' }.each do |name, purpose|
+      out, = run_command(name)
+      assert_includes out, "no remote to #{purpose}."
+      assert_includes out, 'git remote add origin'
+      assert_includes out, '</html>'
+    end
+  end
+
+  def test_push_cancelled
+    remote = setup_remote
+    git!(@repo, 'remote', 'add', 'second', remote)
+    answers({}) # Cancel
+    out, = run_command('Push')
+    assert_includes out, 'Cancelled.'
+    refute_includes out, 'Pushing to'
+  end
+
+  def test_no_stashes
+    [ 'Show Stash', 'Pop Stash' ].each do |name|
+      out, = run_command(name)
+      assert_includes out, 'There are no stashes.'
+    end
+  end
+
   def test_fetch_and_pull
     remote = setup_remote
     push_from_elsewhere(remote, "fetched\n")

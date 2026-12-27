@@ -49,3 +49,14 @@ The code was right in all of these:
   percent-encoded.
 - `test_property_list`: `plutil -lint` puts parentheses around its message on
   newer systems, but not on macOS 15.
+
+## Blank window from Push, Fetch, Pull and Show Stash (2026-12-27)
+
+Without a remote (or a stash), or after Cancel in the dialog, these Git commands
+ended silently and left an empty window: `TextMate::UI.request_item` with a block
+raises `SystemExit`. TextMate's bundle does the same. They now say why, through
+`pick_item` and `finish_with` in `tmvc/lib/application_controller.rb`.
+
+Not the cause, though it is in the log every time: WebKit's
+`loadResourceSynchronously: failed calling tryLoadingSynchronouslyUsingURLSchemeHandler
+(error=0)`. Synchronous `TextMate.system()` works regardless.

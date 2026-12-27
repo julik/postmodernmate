@@ -68,6 +68,22 @@ class ApplicationController
     @output_buffer.string = +""
   end
   
+  # Show a last message and end the command
+  def finish_with(html)
+    puts html
+    flush
+    end_layout
+    flush
+    exit
+  end
+
+  # Let the user pick an item. The page says so if there are none, or if they
+  # cancel: with TextMate::UI.request_item and a block it would stay blank.
+  def pick_item(options, none)
+    finish_with(none) if options[:items].empty?
+    TextMate::UI.request_item(options) || finish_with("<p>Cancelled.</p>")
+  end
+
   def start_layout
     return if @layout_rendered
     @layout_rendered = true

@@ -15,6 +15,7 @@ class RemoteController < ApplicationController
   end
   
   def fetch
+    require_remote("fetch from")
     if (branch = git.branch.current) && (remote = branch.remote)
       default_remote = remote.name
     else
@@ -43,9 +44,10 @@ class RemoteController < ApplicationController
       output_show_html and return
     end
     
+    require_remote("pull from")
     remote_names = git.remote.names.with_this_at_front(branch.remote_name)
     
-    TextMate::UI.request_item(:title => "Pull", :prompt => "Pull from where?", :items => remote_names) do |remote_name|
+    pick_item({:title => "Pull", :prompt => "Pull from where?", :items => remote_names}, "").then do |remote_name|
       # check to see if the branch has a pull remote set up.  if not, prompt them for which branch to pull from
       if (remote_name != branch.remote_name) || branch.merge.nil?
         # select a branch to merge from
@@ -79,6 +81,7 @@ class RemoteController < ApplicationController
       output_show_html and return
     end
     
+    require_remote("push to")
     current_name = branch.name
     for_each_selected_remote(:title => "Push", :prompt => "Select a remote source to push the branch #{current_name} to:", :items => git.remote.names) do |remote_name|
       puts "<p>Pushing to remote source '#{remote_name}' for branch '#{current_name}'</p>"
@@ -99,6 +102,7 @@ class RemoteController < ApplicationController
   
   def push_tag
     tag = params[:tag] || (raise "select tag not yet implemented")
+    require_remote("push to")
     for_each_selected_remote(:title => "Push", :prompt => "Select a remote source to push the tag #{tag} to:", :items => git.remote.names) do |remote_name|
       puts "<p>Pushing tag #{tag} to '#{remote_name}'\n</p>"
       display_push_output(git, run_push(git, remote_name, :tag => tag))
@@ -106,6 +110,15 @@ class RemoteController < ApplicationController
   end
   
   protected
+    def require_remote(purpose)
+      return unless git.remote.names.empty?
+      finish_with <<~HTML
+        <h2>No remote</h2>
+        <p>This repository has no remote to #{purpose}. Add one in a terminal, for example:</p>
+        <pre>git remote add origin «address»</pre>
+      HTML
+    end
+
     def setup_auto_merge(remote_name, branch)
       remote_branches = git.branch.list_names(:remote, :remote => remote_name ).with_this_at_front(/(\/|^)#{branch.name}$/)
       remote_branch_name = TextMate::UI.request_item(:title => "Branch to merge from?", :prompt => "Merge which branch to '#{branch.name}'?", :items => remote_branches, :force_pick => true)
@@ -207,7 +220,7 @@ class RemoteController < ApplicationController
       end
       
       remote_names << ALL_REMOTES if remote_names.length > 1
-      TextMate::UI.request_item(options) do |selections|
+      pick_item(options, "").then do |selections|
         ((selections == ALL_REMOTES) ? (remote_names-[ALL_REMOTES]) : [selections]).each do |selection|
           yield selection
         end
