@@ -53,7 +53,7 @@ class TestTODOBundle < Minitest::Test
       out, err, status = run_command('Show TODO List', env: { 'TM_PROJECT_DIRECTORY' => dir })
       assert status.success?, err
       # links are percent-encoded per byte
-      assert_includes out, "txmt://open/?url=file://#{dir.gsub("-", "%2D")}/sub%20dir/%C3%BCn%C3%AF.c&amp;line=1"
+      assert_includes out, "txmt://open/?url=file://#{dir.gsub(/[-_]/, '-' => '%2D', '_' => '%5F')}/sub%20dir/%C3%BCn%C3%AF.c&amp;line=1"
     end
   end
 
@@ -71,8 +71,8 @@ class TestTODOBundle < Minitest::Test
       assert_includes out, 'renamed'
       assert_includes out, 'l�tin'
       refute_includes out, 'TODO: hidden'
-      assert_includes out, "txmt://open/?url=file://#{dir.gsub("-", "%2D")}/sub%20dir/x.c&amp;line=1"
-      assert_includes out, "txmt://open/?url=file://#{dir.gsub("-", "%2D")}/main.rb&amp;line=2"
+      assert_includes out, "txmt://open/?url=file://#{dir.gsub(/[-_]/, '-' => '%2D', '_' => '%5F')}/sub%20dir/x.c&amp;line=1"
+      assert_includes out, "txmt://open/?url=file://#{dir.gsub(/[-_]/, '-' => '%2D', '_' => '%5F')}/main.rb&amp;line=2"
       # radar links are rendered as links
       assert_includes out, '&lt;<a href="https://openradar.appspot.com/1234" target="_blank">rdar://1234</a>&gt; here'
       assert_includes out, '.bg_FIXME {background-color: #A00000;'

@@ -154,10 +154,11 @@ class TestShellScriptBundle < Minitest::Test
   end
 
   def test_execute_line_uses_login_shell
+    # Not unset: sh would set SHELL to the login shell of the user running the tests
     zsh = which('zsh') or skip 'zsh not found'
     code = %q{x=abc; print -r -- ${(U)x} "$ZSH_NAME" $PWD:t}
     assert_equal "\nABC zsh #{File.basename(@dir)}\n", execute(code, SHELL: zsh)
-    assert_equal "\nABC zsh #{File.basename(@dir)}\n", execute(code), 'without SHELL: zsh'
+    assert_equal "\nABC zsh #{File.basename(@dir)}\n", execute(code, SHELL: ''), 'without SHELL: zsh'
     assert_equal 'ABC zsh', execute(%q{x=abc; print -r -- ${(U)x} "$ZSH_NAME"}, file: 'Execute Line and Replace With Result.tmCommand', SHELL: zsh)
   end
 

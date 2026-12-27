@@ -189,7 +189,7 @@ class TestPropertyList < Minitest::Test
     out, err, status = run_command('Validate PLIST.plist', "<plist><dict><key>a</key></dict></plist>")
     assert status.success?, err
     assert_empty err
-    assert_match(/\A\(.* line 1\)\n\z/, out) # e.g. “(Value missing for key inside <dict> at line 1)”
+    assert_match(/\A\(?.* line 1\)?\n\z/, out) # “(Value missing for key inside <dict> at line 1)”, macOS 15 has no parentheses
   end
 
   def test_convert_command
