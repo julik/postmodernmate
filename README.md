@@ -64,7 +64,7 @@ To build it, you need:
 Clone the repository including its submodules, install the libraries and tools with [Homebrew][] (they are listed in `Brewfile`), and build:
 
 ```sh
-git clone --recursive https://github.com/julik/textmate.git
+git clone --recursive https://github.com/julik/postmodernmate.git textmate # the build folder is named after this one
 cd textmate
 brew bundle
 ./configure && ninja TextMate/run
