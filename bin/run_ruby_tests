@@ -1,18 +1,34 @@
 #!/usr/bin/env ruby -w
 # Run minitest files given as arguments, each in its own Ruby process: the
 # code under test (e.g. Bundle Support) monkey-patches core classes, so
-# files must not see each other’s side effects.
+# files must not see each other’s side effects. Several run at a time
+# (TM_TEST_JOBS, default half the cores), each file’s output is printed whole.
 # Used by the RunRubyTest rule that bin/rave generates for ‘ruby_tests’.
+require 'etc'
+require 'open3'
 require 'rbconfig'
 
 # Tests run bundle Python from the source tree: don't leave __pycache__ there.
 ENV['PYTHONDONTWRITEBYTECODE'] = '1'
 
-failed = ARGV.reject do |file|
-  system(RbConfig.ruby, '-w', '-e', 'require "minitest/autorun"; require File.expand_path(ARGV.shift)', file)
-end
+jobs   = Integer(ENV['TM_TEST_JOBS'] || [ Etc.nprocessors / 2, 1 ].max)
+queue  = Queue.new(ARGV.to_a).close
+mutex  = Mutex.new
+failed = []
+
+Array.new(jobs) do
+  Thread.new do
+    while file = queue.pop
+      output, status = Open3.capture2e(RbConfig.ruby, '-w', '-e', 'require "minitest/autorun"; require File.expand_path(ARGV.shift)', file)
+      mutex.synchronize do
+        puts "== #{file}", output
+        failed << file unless status.success?
+      end
+    end
+  end
+end.each(&:join)
 
 unless failed.empty?
-  STDERR.puts "#{failed.size} of #{ARGV.size} test files failed:", *failed.map { |file| "  #{file}" }
+  STDERR.puts "#{failed.size} of #{ARGV.size} test files failed:", *failed.sort.map { |file| "  #{file}" }
   exit 1
 end

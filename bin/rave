@@ -1572,10 +1572,12 @@ module Target
         results << "#{executable}.passed"
       end
 
-      # ‘ruby_tests’ are minitest files run with the Ruby from PATH (pinned by .tool-versions).
+      # ‘ruby_tests’ are minitest files run with the Ruby that is embedded in the app (bin/build_ruby),
+      # not the one from PATH: it is what the code under test runs on.
       # ‘ruby_test_deps’ lists the code under test, so changing it reruns the suite.
       if sources = target[:ruby_tests] and !sources.empty?
         stamp = File.join(target[:builddir], '_Test', target[:name], 'ruby_test.passed')
+        ruby  = File.join('$builddir', '_Embed', 'build_ruby', 'bin', 'ruby')
 
         # Helpers built by other targets and placed into this one with ‘files @«target»’ (e.g. par
         # in the Mail bundle) are built first, and TM_BUILD_DIR tells the tests where to find them.
@@ -1583,7 +1585,7 @@ module Target
           (archs = targets[name]) ? assets_with_executable(archs, targets).map(&:first) : []
         end
         # Rules are shared by all configs: derive the build dir from the stamp, «builddir»/_Test/«name»/«stamp».
-        run = "TM_BUILD_DIR=\"$(cd \"$(dirname $out)/../..\" && pwd)\" ruby -w #{__dir__}/run_ruby_tests $in"
+        run = "TM_BUILD_DIR=\"$(cd \"$(dirname $out)/../..\" && pwd)\" #{ruby} -w #{__dir__}/run_ruby_tests $in"
 
         rules << {
           name:         'RunRubyTest',
@@ -1591,7 +1593,7 @@ module Target
           out:          stamp,
           command:      "#{run} && touch $out",
           description:  "Run Ruby tests for ‘#{target[:name]}’…",
-          dependencies: [ "#{__dir__}/run_ruby_tests", *Array(target[:ruby_test_deps]), *helpers ],
+          dependencies: [ ruby, "#{__dir__}/run_ruby_tests", *Array(target[:ruby_test_deps]), *helpers ],
           pool:         'console',
         }
 
@@ -1600,7 +1602,7 @@ module Target
           in:           sources,
           out:          "#{stamp}.always-run",
           command:      run,
-          dependencies: helpers,
+          dependencies: [ ruby, *helpers ],
           description: "Run Ruby tests for ‘#{target[:name]}’…",
           pool:        'console',
         }
