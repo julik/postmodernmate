@@ -1,7 +1,7 @@
 # Cap’n Proto runtime
 
-The kj and capnp runtime libraries from [Cap’n Proto](https://capnproto.org) 1.5.0
-(tag `v1.5.0`, commit `373e61ec89e2359f1c362e9b2eadc552f4779306`), MIT licensed
+The kj and capnp runtime libraries from [Cap’n Proto](https://capnproto.org) 1.6.1
+(tag `v1.6.1`, commit `354f098fb7c927abedfcf5cc1b913bbe3abc28db`), MIT licensed
 (`vendor/LICENSE`).
 
 Only the “lite” sources are compiled (`CAPNP_LITE=1`, set for all targets in the
