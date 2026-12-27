@@ -76,3 +76,10 @@ and `txmt://` stayed the same.
 Settings are not carried over from TextMate. If you copy its preferences, leave
 out `mateInstallPath` and `mateInstallVersion`: they make PostmodernMate manage
 TextMate's `mate`.
+
+## Icon
+
+`Applications/TextMate/AppIcon/generate_app_icon.py` draws it: a writing tablet
+with the broken pediment of the AT&T Building, a pen that is a fluted column, and
+squiggles after Sottsass' Bacterio laminate. The daisy in the pediment is the nod to
+TextMate. It is our own drawing, no artwork of TextMate is in it.

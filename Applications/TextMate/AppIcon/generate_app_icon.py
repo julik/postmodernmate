@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Generate AppIcon.icon, TextMate’s app icon (an Icon Composer document).
+"""Generate AppIcon.icon, PostmodernMate’s app icon (an Icon Composer document).
 
-The icon is a purple African daisy whose petals form a rounded square and
-fill it edge to edge: each petal’s length depends on its angle so its tip
-lands on a superellipse. The back petals’ superellipse lies just outside the
-icon, so they run under its edge; the front petals’ tips stay inside. It is drawn as three SVG layers so Liquid Glass gives them depth: back petals, front
-petals (with the dark throat) and the seed head, each with a dark mode
-variant, on a light or dark background.
+A writing tablet and a pen, by way of postmodernism: the tablet has the broken
+pediment of Philip Johnson’s AT&T Building and stands on a plinth, the pen is a
+fluted column, and the squiggles come from Ettore Sottsass’ Bacterio laminate
+for Memphis. The daisy in the pediment is a nod to TextMate’s icon.
+
+It is drawn as three SVG layers so Liquid Glass gives them depth: pen, tablet
+and squiggles, each with a dark mode variant, on a light or dark background.
+macOS cuts it to the rounded square.
 
 AppIcon.icon is checked in; change this script and run it again rather than
 editing the SVGs:
@@ -26,148 +28,169 @@ import json, math, os, random, sys
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'AppIcon.icon')
 SIZE = 1024
-C = SIZE / 2  # flower center
+
+INK = '#17131f'
 
 PALETTES = {
-    'light': {
-        'back':  ('#6c1086', '#c535dc', '#f27cff'),   # base, middle, tip
-        'front': ('#8c1aa6', '#e651f7', '#ff9dff'),
-        'vein':  '#6a0a80',
-        'vein_opacity': 0.22,
-        'edge':  '#5a0870',
-        'throat': '#3d0052',
-        'disc':  ('#2a2f5c', '#0d0f24'),
-        'seed':  '#3b4a8a',
-        'pollen': ('#ffe14d', '#f4a100'),
-    },
-    'dark': {
-        'back':  ('#3c0650', '#8a1fa6', '#c04fd8'),
-        'front': ('#6a0f84', '#cf3fea', '#ff86fb'),
-        'vein':  '#2a0038',
-        'vein_opacity': 0.30,
-        'edge':  '#24002e',
-        'throat': '#1c0026',
-        'disc':  ('#1d2147', '#06070f'),
-        'seed':  '#5a6ad0',
-        'pollen': ('#ffe873', '#ffb000'),
-    },
+	'light': {
+		'squiggle': INK,
+		'page':     '#fff6e0',
+		'side':     '#8e3fd1',
+		'cornice':  '#ff7fb2',
+		'plinth':   ('#ff7fb2', '#3b6bff'),
+		'text':     ('#ff4b3e', '#3b6bff', '#8e3fd1', '#12a594'),
+		'petal':    '#d65cf0',
+		'barrel':   ('#ffd02e', '#f59a00'),
+		'capital':  '#3b6bff',
+		'ball':     '#ff4b3e',
+		'wood':     '#ffe2b8',
+		'check':    '#ffffff',
+	},
+	'dark': {
+		'squiggle': '#5ce0c6',
+		'page':     '#efe3c8',
+		'side':     '#7a2fc0',
+		'cornice':  '#f0639b',
+		'plinth':   ('#f0639b', '#3560ee'),
+		'text':     ('#e93f33', '#3560ee', '#7a2fc0', '#0e8f80'),
+		'petal':    '#c64be2',
+		'barrel':   ('#ffc71f', '#e58a00'),
+		'capital':  '#4a78ff',
+		'ball':     '#ff4b3e',
+		'wood':     '#f3d3a4',
+		'check':    '#f4ecff',
+	},
 }
 
-def petal_path (length, width, base=26):
-	"""A petal pointing up (negative y) from the origin: narrow base, widest at ~60%, rounded pointed tip."""
-	w = width / 2
-	L = length
-	return (f'M {-base/2:.1f} 0 '
-	        f'C {-w*0.55:.1f} {-L*0.18:.1f} {-w:.1f} {-L*0.45:.1f} {-w*0.98:.1f} {-L*0.68:.1f} '
-	        f'C {-w*0.95:.1f} {-L*0.88:.1f} {-w*0.35:.1f} {-L*0.985:.1f} 0 {-L:.1f} '
-	        f'C {w*0.35:.1f} {-L*0.985:.1f} {w*0.95:.1f} {-L*0.88:.1f} {w*0.98:.1f} {-L*0.68:.1f} '
-	        f'C {w:.1f} {-L*0.45:.1f} {w*0.55:.1f} {-L*0.18:.1f} {base/2:.1f} 0 Z')
+STROKE = 16  # outlines
 
-def veins (length, width, count=3):
-	paths = []
-	for i in range(count):
-		t = (i - (count - 1) / 2) / ((count - 1) / 2)  # -1 … 1
-		x_end = t * width * 0.30
-		paths.append(f'M {t*4:.1f} {-length*0.12:.1f} Q {x_end*0.9:.1f} {-length*0.5:.1f} {x_end:.1f} {-length*0.86:.1f}')
-	return paths
-
-SQUIRCLE_N = 4  # exponent of the superellipse the petal tips follow (concentric with the icon’s rounded square)
-
-def squircle_radius (angle_deg, half_size):
-	"""Distance from the center to the superellipse |x|^n + |y|^n = half_size^n at the given angle."""
-	a = math.radians(angle_deg)
-	n = SQUIRCLE_N
-	return half_size / (abs(math.cos(a)) ** n + abs(math.sin(a)) ** n) ** (1 / n)
-
-def ring (pal, kind, count, half_size, width, offset_deg, jitter, seed):
-	"""Petals whose tips lie on a superellipse with the given half size; corner petals are longer and a bit wider."""
-	rnd = random.Random(seed)
-	base, mid, tip = pal[kind]
-	length = half_size  # gradients are laid out for the shortest petal; longer ones keep the tip color
-	out = [f'<defs><linearGradient id="{kind}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{-length:.0f}">'
-	       f'<stop offset="0" stop-color="{base}"/><stop offset="0.45" stop-color="{mid}"/><stop offset="1" stop-color="{tip}"/>'
-	       f'</linearGradient>'
-	       f'<linearGradient id="{kind}-side" gradientUnits="userSpaceOnUse" x1="{-width/2:.0f}" y1="0" x2="{width/2:.0f}" y2="0">'
-	       f'<stop offset="0" stop-color="#000" stop-opacity="0.28"/><stop offset="0.45" stop-color="#000" stop-opacity="0"/>'
-	       f'<stop offset="0.6" stop-color="#fff" stop-opacity="0.10"/><stop offset="1" stop-color="#000" stop-opacity="0.18"/>'
-	       f'</linearGradient></defs>']
-	for i in range(count):
-		angle = offset_deg + i * 360 / count + rnd.uniform(-jitter, jitter)
-		L = squircle_radius(angle, half_size) * rnd.uniform(0.985, 1.0)
-		W = width * (L / half_size) ** 0.8 * rnd.uniform(0.95, 1.04)
-		d = petal_path(L, W)
-		out.append(f'<g transform="translate({C} {C}) rotate({angle:.2f})">')
-		out.append(f'<path d="{d}" fill="url(#{kind})" stroke="{pal["edge"]}" stroke-opacity="0.35" stroke-width="2"/>')
-		out.append(f'<path d="{d}" fill="url(#{kind}-side)"/>')
-		if kind == 'front':
-			for v in veins(L, W):
-				out.append(f'<path d="{v}" fill="none" stroke="{pal["vein"]}" stroke-opacity="{pal["vein_opacity"]}" stroke-width="2.5" stroke-linecap="round"/>')
-		out.append('</g>')
-	return out
-
-def throat (pal):
-	return [f'<defs><radialGradient id="throat" cx="{C}" cy="{C}" r="300" gradientUnits="userSpaceOnUse">'
-	        f'<stop offset="0.30" stop-color="{pal["throat"]}" stop-opacity="0.95"/>'
-	        f'<stop offset="0.55" stop-color="{pal["throat"]}" stop-opacity="0.35"/>'
-	        f'<stop offset="1" stop-color="{pal["throat"]}" stop-opacity="0"/></radialGradient></defs>',
-	        f'<circle cx="{C}" cy="{C}" r="300" fill="url(#throat)"/>']
 
 def svg (body):
-	return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIZE}" height="{SIZE}" viewBox="0 0 {SIZE} {SIZE}">\n'
-	        + '\n'.join(body) + '\n</svg>\n')
+	return f'<svg xmlns="http://www.w3.org/2000/svg" width="{SIZE}" height="{SIZE}" viewBox="0 0 {SIZE} {SIZE}">' + ''.join(body) + '</svg>\n'
 
-def disc (pal):
-	rnd = random.Random(7)
-	R = 100
-	d0, d1 = pal['disc']
-	p0, p1 = pal['pollen']
-	body = [f'<defs><radialGradient id="disc" cx="{C}" cy="{C}" r="{R}" gradientUnits="userSpaceOnUse">'
-	        f'<stop offset="0" stop-color="{d0}"/><stop offset="1" stop-color="{d1}"/></radialGradient>'
-	        f'<radialGradient id="pollen" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="{p0}"/><stop offset="1" stop-color="{p1}"/></radialGradient></defs>',
-	        f'<circle cx="{C}" cy="{C}" r="{R}" fill="url(#disc)"/>']
-	# seeds: golden-angle spiral of small dots
-	n = 150
-	for k in range(n):
-		r = (R - 22) * math.sqrt((k + 0.5) / n)
-		a = k * 137.508 * math.pi / 180
-		x, y = C + r * math.cos(a), C + r * math.sin(a)
-		body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{3.2 + 2.2*(r/R):.1f}" fill="{pal["seed"]}" fill-opacity="{0.35 + 0.45*(r/R):.2f}"/>')
-	# pollen: a ring of anthers just inside the edge
-	for k in range(18):
-		a = (k + rnd.uniform(-0.15, 0.15)) * 2 * math.pi / 18
-		r = R - 8 + rnd.uniform(-3, 3)
-		x, y = C + r * math.cos(a), C + r * math.sin(a)
-		body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{rnd.uniform(7.5, 9.5):.1f}" fill="url(#pollen)"/>')
+def rect (x, y, w, h, fill, stroke=STROKE):
+	outline = f' stroke="{INK}" stroke-width="{stroke}" stroke-linejoin="round"' if stroke else ''
+	return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"{outline}/>'
+
+def path (d, fill='none', stroke=INK, width=STROKE):
+	return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}" stroke-linejoin="round" stroke-linecap="round"/>'
+
+def squiggles (pal):
+	"""Bacterio: short fat worms on a jittered grid, some beyond the edge."""
+	rnd  = random.Random(1978)
+	step = 146
+	body = []
+	for row in range(-1, 9):
+		for col in range(-1, 9):
+			x = (col + 0.5 * (row % 2)) * step + rnd.uniform(-20, 20)
+			y = row * step * 0.88 + rnd.uniform(-20, 20)
+			a, b = rnd.uniform(30, 42), rnd.uniform(24, 36)
+			d = f'M {-a:.0f} 0 C {-a*0.6:.0f} {-b*1.6:.0f} {-a*0.1:.0f} {-b*1.2:.0f} 0 0 S {a*0.7:.0f} {b*1.5:.0f} {a:.0f} {-b*0.2:.0f}'
+			body.append(f'<g transform="translate({x:.0f} {y:.0f}) rotate({rnd.uniform(0, 360):.0f})">' + path(d, stroke=pal['squiggle'], width=19) + '</g>')
 	return svg(body)
 
-os.makedirs(os.path.join(OUT, 'Assets'), exist_ok=True)
+def daisy (pal, x, y, radius):
+	petals = 8
+	body = [f'<g transform="translate({x} {y})">']
+	for i in range(petals):
+		body.append(f'<ellipse cx="0" cy="{-radius*0.6:.0f}" rx="{radius*0.27:.0f}" ry="{radius*0.4:.0f}" transform="rotate({i * 360 / petals})" fill="{pal["petal"]}" stroke="{INK}" stroke-width="11"/>')
+	body.append(f'<circle r="{radius*0.33:.0f}" fill="{pal["barrel"][0]}" stroke="{INK}" stroke-width="11"/></g>')
+	return ''.join(body)
+
+def tablet (pal):
+	W, TOP, BOTTOM = 270, -170, 300  # half the width, shoulders, foot
+	NOTCH, PEAK = 98, -335
+	outline = f'M {-W} {BOTTOM} V {TOP} L {-NOTCH} {PEAK} A {NOTCH} {NOTCH} 0 0 0 {NOTCH} {PEAK} L {W} {TOP} V {BOTTOM} Z'
+	red, blue, purple, green = pal['text']
+
+	def wave (x, y, count, half, height, color):
+		d = f'M {x} {y}' + ''.join(f' q {half/2} {-height if i % 2 == 0 else height} {half} 0' for i in range(count))
+		return path(d, stroke=color, width=26)
+
+	def zigzag (x, y, count, half, height, color):
+		d = f'M {x} {y}' + ''.join(f' l {half} {-height if i % 2 == 0 else height}' for i in range(count))
+		return path(d, stroke=color, width=24)
+
+	def bar (x, y, length, color):
+		return path(f'M {x} {y} h {length}', stroke=color, width=30)
+
+	return svg([
+		'<g transform="translate(468 534) rotate(-7) scale(0.97)">',
+		# the hard shadow of the slab, and the plinth it stands on
+		f'<g transform="translate(40 26)">{path(outline, fill=pal["side"])}</g>',
+		rect(-W - 34, BOTTOM, 2*W + 108, 54, pal['plinth'][0]),
+		rect(-W - 74, BOTTOM + 54, 2*W + 188, 58, pal['plinth'][1]),
+		path(outline, fill=pal['page']),
+		rect(-W, TOP, 2*W, 44, pal['cornice']),
+		# text
+		bar(-205, -70, 120, red), bar(-30, -70, 210, blue),
+		wave(-145, 5, 6, 46, 46, purple),
+		bar(-145, 75, 60, green), bar(-30, 75, 110, red),
+		zigzag(-145, 162, 5, 34, 36, blue),
+		bar(-205, 230, 170, INK),
+		daisy(pal, 0, PEAK - 18, 104),
+		'</g>',
+	])
+
+def pen (pal):
+	H = 58  # half the width
+	light, deep = pal['barrel']
+	body = [
+		'<g transform="translate(548 742) rotate(35)">',
+		# nib
+		path(f'M {-H} -128 L 0 0 L {H} -128 Z', fill=pal['wood']),
+		path('M -19 -42 L 0 0 L 19 -42 Z', fill=INK),
+	]
+	# checked ferrule
+	cell = 2 * H / 4
+	body.append(rect(-H, -186, 2*H, 58, pal['check']))
+	for row in range(2):
+		for col in range(4):
+			if (row + col) % 2 == 0:
+				body.append(rect(-H + col*cell, -186 + row*29, cell, 29, INK, stroke=0))
+	# fluted shaft
+	body.append(rect(-H, -506, 2*H, 320, light))
+	for x in (-30, 0, 30):
+		body.append(path(f'M {x} -472 V -220', stroke=deep, width=15))
+	# capital, and a ball because it is 1981
+	body += [
+		rect(-H - 14, -542, 2*H + 28, 36, pal['check']),
+		rect(-H - 32, -586, 2*H + 64, 44, pal['capital']),
+		f'<circle cx="0" cy="-640" r="54" fill="{pal["ball"]}" stroke="{INK}" stroke-width="{STROKE}"/>',
+		'</g>',
+	]
+	return svg(body)
+
+ASSETS = os.path.join(OUT, 'Assets')
+os.makedirs(ASSETS, exist_ok=True)
 for name, pal in PALETTES.items():
 	suffix = '' if name == 'light' else '-dark'
-	files = {
-		f'back{suffix}.svg':  svg(ring(pal, 'back', 20, 560, 165, 360 / 40, 1.0, 1)),
-		f'front{suffix}.svg': svg(ring(pal, 'front', 20, 468, 124, 0, 1.0, 2) + throat(pal)),
-		f'disc{suffix}.svg':  disc(pal),
-	}
-	for fname, content in files.items():
-		with open(os.path.join(OUT, 'Assets', fname), 'w') as f:
-			f.write(content)
+	for layer_name, draw in { 'pen': pen, 'tablet': tablet, 'squiggles': squiggles }.items():
+		with open(os.path.join(ASSETS, f'{layer_name}{suffix}.svg'), 'w') as f:
+			f.write(draw(pal))
 
-def layer (name, glass):
+def group (title, name, glass, shadow):
 	return {
-		'name': name,
-		'glass': glass,
-		'image-name-specializations': [ { 'value': f'{name}.svg' }, { 'appearance': 'dark', 'value': f'{name}-dark.svg' } ],
+		'name': title,
+		'layers': [ {
+			'name': name,
+			'glass': glass,
+			'image-name-specializations': [ { 'value': f'{name}.svg' }, { 'appearance': 'dark', 'value': f'{name}-dark.svg' } ],
+		} ],
+		'shadow': { 'kind': 'neutral', 'opacity': shadow },
+		'translucency': { 'enabled': False, 'value': 0.5 },
+		'specular': glass,
 	}
 
 icon = {
 	'fill-specializations': [
-		{ 'value': { 'linear-gradient': [ 'display-p3:0.55,0.16,0.68,1.00', 'display-p3:0.40,0.08,0.52,1.00' ] } },
-		{ 'appearance': 'dark', 'value': { 'linear-gradient': [ 'display-p3:0.24,0.04,0.32,1.00', 'display-p3:0.12,0.01,0.17,1.00' ] } },
+		{ 'value': { 'linear-gradient': [ 'display-p3:0.45,0.90,0.80,1.00', 'display-p3:0.25,0.76,0.70,1.00' ] } },
+		{ 'appearance': 'dark', 'value': { 'linear-gradient': [ 'display-p3:0.17,0.10,0.30,1.00', 'display-p3:0.09,0.05,0.18,1.00' ] } },
 	],
 	'groups': [
-		{ 'name': 'Seed head',    'layers': [ layer('disc', True) ],  'shadow': { 'kind': 'neutral', 'opacity': 0.5 }, 'translucency': { 'enabled': False, 'value': 0.5 }, 'specular': True },
-		{ 'name': 'Front petals', 'layers': [ layer('front', True) ], 'shadow': { 'kind': 'neutral', 'opacity': 0.4 }, 'translucency': { 'enabled': False, 'value': 0.15 }, 'specular': True },
-		{ 'name': 'Back petals',  'layers': [ layer('back', False) ], 'shadow': { 'kind': 'neutral', 'opacity': 0.3 }, 'translucency': { 'enabled': False, 'value': 0.5 }, 'specular': False },
+		group('Pen',       'pen',       True,  0.5),
+		group('Tablet',    'tablet',    True,  0.4),
+		group('Squiggles', 'squiggles', False, 0),
 	],
 	'supported-platforms': { 'squares': [ 'macOS' ] },
 }
