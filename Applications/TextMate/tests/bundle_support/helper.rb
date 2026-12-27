@@ -22,6 +22,10 @@ module BundleSupportTest
     /\bERB\.new\([^)]*,\s*(?:nil|\d+)\s*,/              => 'ERB.new positional safe_level/trim_mode (removed in 3.x)',
     /(?<![\w.])open\(\s*["']\|/                         => 'Kernel#open("|cmd") (removed in 4.0; use IO.popen)',
     /^\s*require\s+['"]cgi['"]/                         => "require 'cgi' (removed in 4.0; use cgi/escape)",
+    /(?<=[\w)\]}'"])\.crypt\b/                          => 'String#crypt (deprecated in 4.1, removed in 4.2)',
+    /\bruby2_keywords\b/                                => 'ruby2_keywords (deprecated in 4.1, removed in 4.4)',
+    /\b_id2ref\b/                                       => 'ObjectSpace._id2ref (removed in 4.1)',
+    /^\s*require\s+['"]net\/(?:ftp|pop)['"]/            => 'net/ftp, net/pop (no longer shipped with 4.1)',
   }
 
   module_function

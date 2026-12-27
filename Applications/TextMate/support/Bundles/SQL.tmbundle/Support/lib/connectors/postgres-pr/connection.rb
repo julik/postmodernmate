@@ -43,10 +43,6 @@ class Connection
         raise ArgumentError, "no password specified" if password.nil?
         @conn << PasswordMessage.new(password).dump
 
-      when AuthentificationCryptPassword
-        raise ArgumentError, "no password specified" if password.nil?
-        @conn << PasswordMessage.new(password.crypt(msg.salt)).dump
-
       when AuthentificationMD5Password
         raise ArgumentError, "no password specified" if password.nil?
         require 'digest/md5'
@@ -73,7 +69,7 @@ class Connection
         scram.verify_server_final(msg.data)
         scram = nil
 
-      when AuthentificationKerberosV4, AuthentificationKerberosV5, AuthentificationSCMCredential, UnknownAuthType
+      when AuthentificationCryptPassword, AuthentificationKerberosV4, AuthentificationKerberosV5, AuthentificationSCMCredential, UnknownAuthType
         raise "unsupported authentication type #{msg.auth_type}"
 
       when AuthentificationOk

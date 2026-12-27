@@ -268,6 +268,9 @@ class TestSQL < Minitest::Test
         @auth = :md5
       when :scram
         scram(sock) or return
+      when :crypt
+        sock.write msg('R', [ 4 ].pack('N') + 'sa')
+        return sock.close
       end
 
       sock.write msg('R', [ 0 ].pack('N'))
@@ -501,6 +504,13 @@ class TestSQL < Minitest::Test
     @pg = FakePostgres.new([ [], [] ], password: 'right', auth: :scram, bad_signature: true)
     error = assert_raises(RuntimeError) { PGconn.new('127.0.0.1', @pg.port, '', '', 'shop', 'tester', 'right') }
     assert_includes error.message, 'server signature mismatch'
+  end
+
+  # Only servers before PostgreSQL 8.4 ask for it, and String#crypt is on its way out.
+  def test_postgres_crypt_password_is_unsupported
+    @pg = FakePostgres.new([ [], [] ], password: 'right', auth: :crypt)
+    error = assert_raises(RuntimeError) { PostgresPR::Connection.new('shop', 'tester', 'right', "tcp://127.0.0.1:#{@pg.port}") }
+    assert_equal 'unsupported authentication type 4', error.message
   end
 
   def test_postgres_wrong_password
