@@ -7,7 +7,7 @@
 #              relocatable, so it can be copied anywhere afterwards.
 #   «workdir»  Downloads, sources and object files. Safe to delete.
 #
-# MACOSX_DEPLOYMENT_TARGET selects the oldest macOS to support (default 11.0).
+# MACOSX_DEPLOYMENT_TARGET selects the oldest macOS to support (default 15.0).
 #
 # Called by the ‘embed’ rule that bin/rave generates (see
 # Applications/TextMate/default.rave). Nothing is rebuilt when «dest» was
@@ -25,8 +25,8 @@
 
 set -euo pipefail
 
-RUBY_VERSION=4.0.10
-RUBY_SHA256=b53eef3371fa5d3e3b74340edcd015f06d5d8853968d4e539a5264fce41ed9f1
+RUBY_VERSION=4.1.0
+RUBY_SHA256=26d71377347b7d8c608b562684ebdcd052737586da1b0891c4766ec65a6be2d3
 RUBY_URL="https://cache.ruby-lang.org/pub/ruby/${RUBY_VERSION%.*}/ruby-${RUBY_VERSION}.tar.gz"
 
 # 3.5 is the current LTS series (supported until April 2030).
@@ -60,7 +60,7 @@ if [ -z "${BUILD_RUBY_CLEAN_ENV:-}" ]; then
 		PATH=/usr/bin:/bin:/usr/sbin:/sbin \
 		LC_ALL=C \
 		TMPDIR="${TMPDIR:-/tmp}" \
-		MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-11.0}" \
+		MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-15.0}" \
 		${DEVELOPER_DIR:+DEVELOPER_DIR="$DEVELOPER_DIR"} \
 		/bin/bash "$0" "$@"
 fi
