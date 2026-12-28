@@ -310,6 +310,17 @@ namespace plist
 		return res;
 	}
 
+	void cache_t::clear ()
+	{
+		for(auto const& pair : _cache)
+		{
+			if(pair.second.event_id())
+				_event_ids[pair.first] = pair.second.event_id();
+		}
+		_cache.clear();
+		_dirty = true;
+	}
+
 	bool cache_t::erase (std::string const& path)
 	{
 		auto first = _cache.find(path);
@@ -434,6 +445,13 @@ namespace plist
 			else if(entry.is_directory())
 			{
 				update_entries(entry, globString);
+
+				auto eventId = _event_ids.find(path);
+				if(eventId != _event_ids.end())
+				{
+					entry.set_event_id(eventId->second);
+					_event_ids.erase(eventId);
+				}
 			}
 
 			it = _cache.emplace(path, entry).first;

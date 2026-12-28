@@ -15,4 +15,5 @@ extern NSString* const kUserDefaultsLastBundleUpdateCheckKey;
 - (void)installBundleItemsAtPaths:(NSArray*)somePaths;
 - (BOOL)findBundleForInstall:(bundles::item_ptr*)res;
 - (void)reloadPath:(NSString*)aPath;
+- (void)reloadAllBundles;
 @end

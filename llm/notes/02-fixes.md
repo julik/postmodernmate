@@ -75,3 +75,8 @@ Not the cause, though it is in the log every time: WebKit's
 - The command writes its own page (`Support/preview/`), not `TextMate::HTMLOutput`, whose web themes ignore dark mode; the theme menu is gone from this preview. cmark-gfm does tables, task lists, strikethrough, autolinks and footnotes; the command turns `> [!NOTE]` etc. into alerts.
 - `vendor/pele` (Mermaid, by kepano) and `vendor/highlight.js` are unmodified and pinned, see their READMEs; they load only when a document needs them.
 - A refresh rewrites the page in the same window, so `preview.js` must not declare top-level `const`/`let`. `<base>` points at the document, so `preview.js` handles `#…` links itself.
+
+## Bundles → Reload Bundles
+
+- Bundles reload by themselves. The menu item is for what that misses: a file changed twice within a second (the cache compares whole seconds), and grammars included by the grammar of an open document (`grammar_t::bundles_did_change` only compares its own).
+- `plist::cache_t::clear` keeps the FSEvents ids, else changes made while the app isn't running would be missed at the next launch.

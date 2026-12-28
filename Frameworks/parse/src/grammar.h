@@ -37,6 +37,7 @@ namespace parse
 		{
 			bundles_callback_t (grammar_t& grammar) : _grammar(grammar) { }
 			void bundles_did_change ()                          { _grammar.bundles_did_change(); }
+			void bundles_did_reload ()                          { _grammar.bundles_did_reload(); }
 		private:
 			grammar_t& _grammar;
 		};
@@ -55,6 +56,7 @@ namespace parse
 		std::vector<std::pair<scope::selector_t, rule_ptr>> injection_grammars ();
 
 		void bundles_did_change ();
+		void bundles_did_reload ();
 
 		bundles::item_ptr _item;
 		plist::dictionary_t _plist;

@@ -22,6 +22,7 @@ namespace plist
 		plist::dictionary_t content (std::string const& path);
 		std::vector<std::string> entries (std::string const& path, std::string const& globString = NULL_STR);
 
+		void clear (); // event ids are kept
 		bool erase (std::string const& path);
 		bool reload (std::string const& path, bool recursive = false);
 		bool cleanup (std::vector<std::string> const& rootPaths);
@@ -84,6 +85,7 @@ namespace plist
 
 		plist::dictionary_t (*_prune_dictionary)(plist::dictionary_t const&) = nullptr;
 		std::map<std::string, entry_t> _cache;
+		std::map<std::string, uint64_t> _event_ids; // of cleared entries
 		bool _dirty = false;
 
 		entry_t& resolved (std::string const& path, std::string const& globString = NULL_STR);

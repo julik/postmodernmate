@@ -200,6 +200,11 @@ namespace bundles
 		}
 	}
 
+	void did_reload ()
+	{
+		Callbacks(&callback_t::bundles_did_reload);
+	}
+
 	// ===================
 	// = Query Functions =
 	// ===================

@@ -384,6 +384,7 @@ BOOL HasDocumentWindow (NSArray* windows)
 			.submenuRef = &bundlesMenu, .submenu = {
 				{ @"Select Bundle Item…", @selector(showBundleItemChooser:), @"t", .modifierFlags = NSEventModifierFlagCommand|NSEventModifierFlagControl },
 				{ @"Edit Bundles…",       @selector(showBundleEditor:),      @"b", .modifierFlags = NSEventModifierFlagCommand|NSEventModifierFlagOption|NSEventModifierFlagControl },
+				{ @"Reload Bundles",      @selector(reloadBundles:)          },
 				{ /* -------- */ },
 			}
 		},
@@ -684,6 +685,11 @@ BOOL HasDocumentWindow (NSArray* windows)
 - (IBAction)showBundleEditor:(id)sender
 {
 	[BundleEditor.sharedInstance showWindow:self];
+}
+
+- (IBAction)reloadBundles:(id)sender
+{
+	[BundlesManager.sharedInstance reloadAllBundles];
 }
 
 - (IBAction)openFavorites:(id)sender

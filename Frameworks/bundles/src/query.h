@@ -13,12 +13,14 @@ namespace bundles
 		virtual ~callback_t () { }
 		virtual void bundles_will_change () { }
 		virtual void bundles_did_change ()  { }
+		virtual void bundles_did_reload ()  { }
 	};
 
 	void add_callback (callback_t* cb);
 	void remove_callback (callback_t* cb);
 	void add_item (item_ptr item);
 	void remove_item (item_ptr item);
+	void did_reload ();
 
 	std::vector<item_ptr> query (std::string const& field, std::string const& value, scope::context_t const& scope = scope::wildcard, int kind = kItemTypeMost, oak::uuid_t const& bundle = oak::uuid_t(), bool filter = true, bool includeDisabledItems = false, bool resolveProxyItems = true);
 	std::vector<item_ptr> items_for_proxy (item_ptr proxyItem, scope::context_t const& scope = scope::wildcard, int kind = kItemTypeCommand|kItemTypeDragCommand|kItemTypeGrammar|kItemTypeMacro|kItemTypeSnippet|kItemTypeProxy|kItemTypeTheme, oak::uuid_t const& bundle = oak::uuid_t(), bool filter = true, bool includeDisabledItems = false);

@@ -78,7 +78,7 @@ Use `bin/bundles` (see its header); don't rebuild the app to try a bundle change
 2. `bin/bundles edit --no-open «name»` links the bundle into the owner's live PostmodernMate. If it refuses because of a customized copy, ask; don't move or delete that copy. Never quit or restart the app: it may hold unsaved work.
 3. Edit the files in `Applications/TextMate/support/Bundles/«name».tmbundle`, never the links or the copy inside the app.
    - Items (`Commands/*.tmCommand`, `Snippets/*.tmSnippet`, …) are XML property lists: escape `&` and `<` in inline scripts. Keep the `uuid` of an existing item; give a new one its own (`uuidgen`), and add it to `mainMenu` in `info.plist` if it belongs in the bundle's menu.
-   - The app reloads items by itself within seconds. Files in `Support` are read when a command runs.
+   - The app reloads items by itself within seconds. *Bundles → Reload Bundles* rereads everything, e.g. when an open document still uses an old version of an included grammar. Files in `Support` are read when a command runs.
    - After adding a file to Bundle Support or Mail, run `edit` again: these are folders of links, because they contain tools from the build.
 4. Cover changes to scripts with tests in `Applications/TextMate/tests/bundles/test_«name».rb` (lowercase, `_` for spaces and punctuation; Bundle Support: `tests/bundle_support/`). Only that file is run and committed with the bundle; commit shared helpers and fixtures separately.
 5. `bin/bundles test «name»` until it passes. It doesn't run the command in the app: say what the owner should try there, and don't claim it works in the app before someone has.

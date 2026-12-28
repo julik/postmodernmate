@@ -27,6 +27,7 @@
 - (IBAction)performSoftwareUpdateCheck:(id)sender;
 - (IBAction)showPreferences:(id)sender;
 - (IBAction)showBundleEditor:(id)sender;
+- (IBAction)reloadBundles:(id)sender;
 
 - (IBAction)newDocumentAndActivate:(id)sender;
 - (IBAction)openDocumentAndActivate:(id)sender;

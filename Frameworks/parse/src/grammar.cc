@@ -290,6 +290,13 @@ namespace parse
 			set_item(newItem);
 	}
 
+	void grammar_t::bundles_did_reload ()
+	{
+		// Unlike above, included grammars may have changed as well
+		if(bundles::item_ptr newItem = bundles::lookup(uuid()))
+			set_item(newItem);
+	}
+
 	// ==============
 	// = Public API =
 	// ==============

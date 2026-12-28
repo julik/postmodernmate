@@ -401,6 +401,17 @@ static NSString* SafeBasename (NSString* name)
 	}
 }
 
+// Changes are normally picked up by themselves. This rereads everything, also what
+// the cache misses, e.g. a file that is changed twice within a second.
+- (void)reloadAllBundles
+{
+	cache.clear();
+	self.needsCreateBundlesIndex = YES;
+	self.needsSaveBundlesIndex   = YES;
+	[self createBundlesIndex:self];
+	bundles::did_reload();
+}
+
 - (void)reloadPath:(NSString*)aPath
 {
 	[self reloadPath:aPath recursive:NO];
