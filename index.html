@@ -14,90 +14,92 @@
 </head>
 <body>
 
-<div class="building">
-	<!-- The tablet from the app icon: a gable with a round notch, and a ball in it -->
-	<svg class="ball" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60"/></svg>
-	<div class="slab">
-		<svg class="gable" viewBox="0 0 1000 200" aria-hidden="true"><path d="M0 200 L410 8 A90 90 0 0 0 590 8 L1000 200Z"/></svg>
-		<main class="front">
-			<header class="hero">
-				<h1>PostmodernMate</h1>
-				<p class="tagline">A small update to TextMate for aging people.</p>
-				<p>I want to keep using TextMate on current Macs, so I made this fork for myself. It runs natively on Apple silicon and brings its own, current Ruby for the bundles.</p>
-				<p class="links"><a class="button" href="https://github.com/julik/postmodernmate">See the source on GitHub</a> <a href="https://macromates.com/download">Get the original TextMate</a></p>
-			</header>
+<!-- The app icon: a tablet with a white rim and a plum screen, a cog and a pen -->
+<header class="tablet">
+	<div class="screen">
+		<img class="cog" src="images/cog.svg" alt="">
+		<div class="intro">
+			<h1>PostmodernMate</h1>
+			<p class="tagline">A small update to TextMate for aging people.</p>
+			<p>I want to keep using TextMate on current Macs, so I made this fork for myself. It runs natively on Apple silicon and brings its own, current Ruby for the bundles.</p>
+			<p class="links"><a class="button" href="https://github.com/julik/postmodernmate">See the source on GitHub</a> <a href="https://macromates.com/download">Get the original TextMate</a></p>
+		</div>
+	</div>
+	<img class="pen" src="images/pen.svg" alt="">
+</header>
 
-			<figure>
-				<img src="images/screenshot.png" width="2000" height="1104" alt="A PostmodernMate window with a Ruby file open, tabs above it and the project’s files on the right">
-			</figure>
+<main>
+	<figure>
+		<img src="images/screenshot.png" width="2000" height="1104" alt="A PostmodernMate window with a Ruby file open, tabs above it and the project’s files on the right">
+	</figure>
 
-			<section aria-labelledby="personal">
-				<h2 id="personal">A personal fork</h2>
-				<p>This is not a jab at TextMate, not a competing build, and the name is not a pun at its expense. TextMate is a wonderful editor. For now, this version is just for me: there are no downloads and there is no support. Please don’t bother the TextMate authors with problems in it.</p>
-			</section>
+	<section aria-labelledby="personal">
+		<h2 id="personal">A personal fork</h2>
+		<p>This is not a jab at TextMate, not a competing build, and the name is not a pun at its expense. TextMate is a wonderful editor. For now, this version is just for me: there are no downloads and there is no support. Please don’t bother the TextMate authors with problems in it.</p>
+	</section>
 
-			<section aria-labelledby="changes">
-				<h2 id="changes">What is different</h2>
-				<dl class="changes">
-					<div><dt>Native, all of it</dt><dd>The app, its helpers and its Ruby are built for Apple silicon. Nothing needs Rosetta. It requires macOS 15 Sequoia or later.</dd></div>
-					<div><dt>Ruby 4.1 inside</dt><dd>Bundle commands run on a Ruby that ships in the app, so they don’t depend on the one macOS has. Your own scripts still run on your own Ruby.</dd></div>
-					<div><dt>39 bundles included</dt><dd>All the bundles I use come with the app, ported to Ruby 4.1, from Git and Markdown to AppleScript, Lua, Textile and YAML.</dd></div>
-					<div><dt>Tested scripts</dt><dd>Close to 900 tests cover the bundles’ scripts. They run on the same Ruby that ships in the app.</dd></div>
-					<div><dt>Moves in by itself</dt><dd>On its first launch it copies your TextMate preferences and bundles, and leaves TextMate as it was.</dd></div>
-					<div><dt>Keeps to itself</dt><dd>It sends no crash reports and doesn’t update itself.</dd></div>
-					<div><dt>Says what is wrong</dt><dd>Pushing without a Git remote used to open an empty window. Now it tells you why there is nothing to push to.</dd></div>
-					<div><dt>A postmodern icon</dt><dd>A writing tablet with a broken pediment, and a pen that is also a column. This page is built after it.</dd></div>
-				</dl>
-			</section>
+	<section aria-labelledby="changes">
+		<h2 id="changes">What is different</h2>
+		<dl class="changes">
+			<div><dt>Native, all of it</dt><dd>The app, its helpers and its Ruby are built for Apple silicon. Nothing needs Rosetta. It requires macOS 15 Sequoia or later.</dd></div>
+			<div><dt>Ruby 4.1 inside</dt><dd>Bundle commands run on a Ruby that ships in the app, so they don’t depend on the one macOS has. Your own scripts still run on your own Ruby.</dd></div>
+			<div><dt>39 bundles included</dt><dd>All the bundles I use come with the app, ported to Ruby 4.1, from Git and Markdown to AppleScript, Lua, Textile and YAML.</dd></div>
+			<div><dt>Tested scripts</dt><dd>Close to 900 tests cover the bundles’ scripts. They run on the same Ruby that ships in the app.</dd></div>
+			<div><dt>Moves in by itself</dt><dd>On its first launch it copies your TextMate preferences and bundles, and leaves TextMate as it was.</dd></div>
+			<div><dt>Keeps to itself</dt><dd>It sends no crash reports and doesn’t update itself.</dd></div>
+			<div><dt>Says what is wrong</dt><dd>Pushing without a Git remote used to open an empty window. Now it tells you why there is nothing to push to.</dd></div>
+			<div><dt>New icons</dt><dd>A plum tablet with a cog and a silver pen, after an old favourite of mine. This page is built after it.</dd></div>
+		</dl>
+	</section>
 
-			<section aria-labelledby="neighbours">
-				<h2 id="neighbours">Next door to TextMate</h2>
-				<p>It is a separate app, so both can be installed and run at the same time. It opens the same files, but takes none over until you tell it to.</p>
-				<table>
-					<thead><tr><td></td><th scope="col">TextMate</th><th scope="col">PostmodernMate</th></tr></thead>
-					<tbody>
-						<tr><th scope="row">Shell command</th><td data-app="TextMate"><code>mate</code></td><td data-app="PostmodernMate"><code>pmate</code></td></tr>
-						<tr><th scope="row">Links</th><td data-app="TextMate"><code>txmt://</code></td><td data-app="PostmodernMate"><code>pmate://</code></td></tr>
-						<tr><th scope="row">Identifier</th><td data-app="TextMate"><code>com.macromates.<wbr>TextMate</code></td><td data-app="PostmodernMate"><code>com.stanquette.<wbr>PostmodernMate</code></td></tr>
-						<tr><th scope="row">Settings in <code>~/Library/<wbr>Application Support</code></th><td data-app="TextMate"><code>TextMate</code></td><td data-app="PostmodernMate"><code>PostmodernMate</code></td></tr>
-						<tr><th scope="row">Default <code>rmate</code> port</th><td data-app="TextMate"><code>52698</code></td><td data-app="PostmodernMate"><code>52699</code></td></tr>
-					</tbody>
-				</table>
-			</section>
+	<section aria-labelledby="files">
+		<h2 id="files">A cog for every file</h2>
+		<p>The files it opens get matching icons, with their extension on them. There are more than 80, and these are a few.</p>
+		<ul class="files">
+			<li><img src="images/file-rb.png" width="256" height="256" alt=".rb"></li>
+			<li><img src="images/file-md.png" width="256" height="256" alt=".md"></li>
+			<li><img src="images/file-html.png" width="256" height="256" alt=".html"></li>
+			<li><img src="images/file-js.png" width="256" height="256" alt=".js"></li>
+			<li><img src="images/file-json.png" width="256" height="256" alt=".json"></li>
+			<li><img src="images/file-sh.png" width="256" height="256" alt=".sh"></li>
+			<li><img src="images/file-cpp.png" width="256" height="256" alt=".cpp"></li>
+			<li><img src="images/file-txt.png" width="256" height="256" alt=".txt"></li>
+		</ul>
+	</section>
 
-			<section aria-labelledby="build">
-				<h2 id="build">Build it</h2>
-				<p>There is nothing to download, but you can build it yourself. You need an Apple silicon Mac with Xcode 26 or later and Homebrew.</p>
-				<pre tabindex="0"><code>git clone --recursive https://github.com/julik/postmodernmate.git textmate
+	<section aria-labelledby="neighbours">
+		<h2 id="neighbours">Next door to TextMate</h2>
+		<p>It is a separate app, so both can be installed and run at the same time. It opens the same files, but takes none over until you tell it to.</p>
+		<table>
+			<thead><tr><td></td><th scope="col">TextMate</th><th scope="col">PostmodernMate</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">Shell command</th><td data-app="TextMate"><code>mate</code></td><td data-app="PostmodernMate"><code>pmate</code></td></tr>
+				<tr><th scope="row">Links</th><td data-app="TextMate"><code>txmt://</code></td><td data-app="PostmodernMate"><code>pmate://</code></td></tr>
+				<tr><th scope="row">Identifier</th><td data-app="TextMate"><code>com.macromates.<wbr>TextMate</code></td><td data-app="PostmodernMate"><code>com.stanquette.<wbr>PostmodernMate</code></td></tr>
+				<tr><th scope="row">Settings in <code>~/Library/<wbr>Application Support</code></th><td data-app="TextMate"><code>TextMate</code></td><td data-app="PostmodernMate"><code>PostmodernMate</code></td></tr>
+				<tr><th scope="row">Default <code>rmate</code> port</th><td data-app="TextMate"><code>52698</code></td><td data-app="PostmodernMate"><code>52699</code></td></tr>
+			</tbody>
+		</table>
+	</section>
+
+	<section aria-labelledby="build">
+		<h2 id="build">Build it</h2>
+		<p>There is nothing to download, but you can build it yourself. You need an Apple silicon Mac with Xcode 26 or later and Homebrew.</p>
+		<pre tabindex="0"><code>git clone --recursive https://github.com/julik/postmodernmate.git textmate
 cd textmate
 brew bundle
 ./configure &amp;&amp; ninja TextMate/run</code></pre>
-				<p>The <a href="https://github.com/julik/postmodernmate#building">README</a> has the details.</p>
-			</section>
+		<p>The <a href="https://github.com/julik/postmodernmate#building">README</a> has the details.</p>
+	</section>
 
-			<section aria-labelledby="thanks">
-				<h2 id="thanks">Built on the work of others</h2>
-				<p><a href="https://github.com/textmate/textmate">TextMate</a> is by Allan Odgaard and its contributors. Much of the modernization, including the move to Apple silicon and most of the ported bundles, comes from <a href="https://github.com/aaron-goody/textmate">aaron-goody’s fork</a>, which this one starts from.</p>
-			</section>
-		</main>
-	</div>
-
-	<!-- The pen from the app icon: a fluted column -->
-	<svg class="pen" viewBox="0 0 220 640" aria-hidden="true">
-		<path fill="#ff5a4a" d="M6 0h208v48h-22v34H28V48H6z"/>
-		<path fill="#ffcf33" d="M44 82h132v372H44z"/>
-		<path fill="#f2a900" d="M66 115a11 11 0 0 1 22 0v302a11 11 0 0 1-22 0zM99 115a11 11 0 0 1 22 0v302a11 11 0 0 1-22 0zM132 115a11 11 0 0 1 22 0v302a11 11 0 0 1-22 0z"/>
-		<path fill="#ffe3bd" d="M44 488h132l-66 152z"/>
-		<path class="lead" d="M86.500 586h47L110 640z"/>
-		<path fill="#ff5a4a" d="M28 454h164v34H28z"/>
-	</svg>
-</div>
+	<section aria-labelledby="thanks">
+		<h2 id="thanks">Built on the work of others</h2>
+		<p><a href="https://github.com/textmate/textmate">TextMate</a> is by Allan Odgaard and its contributors. Much of the modernization, including the move to Apple silicon and most of the ported bundles, comes from <a href="https://github.com/aaron-goody/textmate">aaron-goody’s fork</a>, which this one starts from.</p>
+	</section>
+</main>
 
 <footer>
-	<div class="step"></div>
-	<div class="base">
-		<p>Free software under the <a href="https://github.com/julik/postmodernmate/blob/master/LICENSE">GNU General Public License</a>, version 3 or later. TextMate is a trademark of Allan Odgaard. This fork is not affiliated with or endorsed by him.</p>
-	</div>
+	<p>Free software under the <a href="https://github.com/julik/postmodernmate/blob/master/LICENSE">GNU General Public License</a>, version 3 or later. TextMate is a trademark of Allan Odgaard. This fork is not affiliated with or endorsed by him.</p>
 </footer>
 
 </body>
