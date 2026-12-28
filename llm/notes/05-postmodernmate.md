@@ -116,9 +116,13 @@ with stubs for programs such as `open`.
 
 ## Icon
 
-`Applications/TextMate/AppIcon/generate_app_icon.py` draws it: a writing tablet
-with the broken pediment of the AT&T Building, and a pen that is a fluted column.
-Few, large shapes on a plain background: a first version with a Memphis pattern
-and black outlines was noise at Dock size. No artwork of TextMate is in it.
+`Applications/TextMate/AppIcon/generate_app_icon.py` draws it: the rounded square
+is a tablet with a white rim and a plum screen, with a cog and a silver pen. It is
+modelled on an older TextMate-style icon julik likes, but drawn from scratch.
+Few, large shapes: versions with a pattern, and with faint lines of code behind the
+cog, were noise. (Until 2026-12-28 it was a tablet with a broken pediment.)
+
+The script also writes `DocumentIcons/cog.svg`, which the document icons use. Their
+labels are filename extensions, one per icon, in `DocumentIcons.docicons`.
 
 The Dock caches icons. If it shows an old one after a rebuild: `killall Dock`.

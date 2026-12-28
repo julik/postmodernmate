@@ -3,90 +3,91 @@
 #     «name»	«label»
 #
 # «name» is what Info.plist’s CFBundleTypeIconFile / UTTypeIconFile refer to;
-# «label» is printed under the flower (empty for none). Fields are separated
-# by a tab. See generate_document_icons.swift.
+# «label» is printed under the cog (empty for none): the usual filename
+# extension of that type. Fields are separated by a tab. See
+# generate_document_icons.swift.
 
-ADA	ADA
-ASM	ASM
-ASP	ASP
-ASPNET	ASP.NET
-ActionScript	AS
-AppleScript	SCPT
-BibTeX	BIBTEX
+ADA	.ada
+ASM	.asm
+ASP	.asp
+ASPNET	.aspx
+ActionScript	.as
+AppleScript	.applescript
+BibTeX	.bib
 Blank	
-C	C
-C#	C#
-C++	C++
-CFDG	CFDG
-CGI	CGI
-CSS	CSS
-CoffeeScript	COFFEE
-Config	CONFIG
-D	D
-DTD	DTD
-Diff	DIFF
-Dylan	DYLAN
-Erlang	ERLANG
-F-Script	F-SCRIPT
-Fortran	FORTRAN
-GTD	GTD
-H	H
-H++	H++
-HTML	HTML
-Haskell	HASKELL
-INI	INI
-Inc	INC
-Io	IO
-JSON	JSON
-JSP	JSP
-Java	JAVA
-JavaScript	JS
-Lisp	LISP
-Logo	LOGO
-Lua	LUA
-Markdown	MARK↓
-Modula	MODULA
-OCaml	OCAML
-Obj-C	OBJ-C
-Obj-C++	OBJ-C++
-PHP	PHP
-Pascal	PASCAL
-Patch	PATCH
-Perl	PERL
-Plist	PLIST
-PostScript	PS
-Python	PYTHON
-R	R
-RHTML	RHTML
-Ragel	RAGEL
-Ruby	RUBY
-SML	SML
-SQL	SQL
-SVG	SVG
-SWIG	SWIG
-Scheme	SCHEME
-Shell	SHELL
-Slate	SLATE
-Strings	STRINGS
-Tcl	TCL
-TeX	TEX
-Text	TEXT
-TextMate Bundle	BUNDLE
-TextMate Bundle Item	ITEM
-TextMate Command	CMD
-TextMate Grammar	LANG
-TextMate Macro	MACRO
-TextMate PlugIn	PLUGIN
-TextMate Settings	PREFS
-TextMate Snippet	SNIP
-TextMate Theme	THEME
-Textile	TEXTILE
-Visual Basic source	VB
-VisualBasic	VB
-Wiki	WIKI
-XHTML	XHTML
-XML	XML
-XSL	XSL
-YAML	YAML
-iCal	ICAL
-reST	REST
+C	.c
+C#	.cs
+C++	.cpp
+CFDG	.cfdg
+CGI	.cgi
+CSS	.css
+CoffeeScript	.coffee
+Config	.conf
+D	.d
+DTD	.dtd
+Diff	.diff
+Dylan	.dylan
+Erlang	.erl
+F-Script	.fscript
+Fortran	.f90
+GTD	.gtd
+H	.h
+H++	.hpp
+HTML	.html
+Haskell	.hs
+INI	.ini
+Inc	.inc
+Io	.io
+JSON	.json
+JSP	.jsp
+Java	.java
+JavaScript	.js
+Lisp	.lisp
+Logo	.logo
+Lua	.lua
+Markdown	.md
+Modula	.m3
+OCaml	.ml
+Obj-C	.m
+Obj-C++	.mm
+PHP	.php
+Pascal	.pas
+Patch	.patch
+Perl	.pl
+Plist	.plist
+PostScript	.ps
+Python	.py
+R	.r
+RHTML	.rhtml
+Ragel	.rl
+Ruby	.rb
+SML	.sml
+SQL	.sql
+SVG	.svg
+SWIG	.swg
+Scheme	.scm
+Shell	.sh
+Slate	.slate
+Strings	.strings
+Tcl	.tcl
+TeX	.tex
+Text	.txt
+TextMate Bundle	.tmBundle
+TextMate Bundle Item	.tmDragCommand
+TextMate Command	.tmCommand
+TextMate Grammar	.tmLanguage
+TextMate Macro	.tmMacro
+TextMate PlugIn	.tmPlugIn
+TextMate Settings	.tmPreferences
+TextMate Snippet	.tmSnippet
+TextMate Theme	.tmTheme
+Textile	.textile
+Visual Basic source	.vb
+VisualBasic	.vb
+Wiki	.wiki
+XHTML	.xhtml
+XML	.xml
+XSL	.xsl
+YAML	.yml
+iCal	.ics
+reST	.rst

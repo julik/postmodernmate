@@ -3,8 +3,8 @@
     {
       "value": {
         "linear-gradient": [
-          "display-p3:0.45,0.90,0.80,1.00",
-          "display-p3:0.25,0.76,0.70,1.00"
+          "display-p3:1.00,1.00,1.00,1.00",
+          "display-p3:0.90,0.89,0.92,1.00"
         ]
       }
     },
@@ -12,8 +12,8 @@
       "appearance": "dark",
       "value": {
         "linear-gradient": [
-          "display-p3:0.17,0.10,0.30,1.00",
-          "display-p3:0.09,0.05,0.18,1.00"
+          "display-p3:0.27,0.25,0.30,1.00",
+          "display-p3:0.15,0.14,0.17,1.00"
         ]
       }
     }
@@ -24,7 +24,7 @@
       "layers": [
         {
           "name": "pen",
-          "glass": true,
+          "glass": false,
           "image-name-specializations": [
             {
               "value": "pen.svg"
@@ -32,6 +32,33 @@
             {
               "appearance": "dark",
               "value": "pen-dark.svg"
+            }
+          ]
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.6
+      },
+      "translucency": {
+        "enabled": false,
+        "value": 0.5
+      },
+      "specular": false
+    },
+    {
+      "name": "Cog",
+      "layers": [
+        {
+          "name": "cog",
+          "glass": true,
+          "image-name-specializations": [
+            {
+              "value": "cog.svg"
+            },
+            {
+              "appearance": "dark",
+              "value": "cog-dark.svg"
             }
           ]
         }
@@ -47,31 +74,31 @@
       "specular": true
     },
     {
-      "name": "Tablet",
+      "name": "Screen",
       "layers": [
         {
-          "name": "tablet",
-          "glass": true,
+          "name": "screen",
+          "glass": false,
           "image-name-specializations": [
             {
-              "value": "tablet.svg"
+              "value": "screen.svg"
             },
             {
               "appearance": "dark",
-              "value": "tablet-dark.svg"
+              "value": "screen-dark.svg"
             }
           ]
         }
       ],
       "shadow": {
         "kind": "neutral",
-        "opacity": 0.4
+        "opacity": 0
       },
       "translucency": {
         "enabled": false,
         "value": 0.5
       },
-      "specular": true
+      "specular": false
     }
   ],
   "supported-platforms": {
