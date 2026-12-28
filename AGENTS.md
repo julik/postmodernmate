@@ -72,6 +72,20 @@ What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as 
 - Tests must not depend on the developer's environment: e.g. pin the git branch (`git -c init.defaultBranch=master init`), and ignore `com.apple.*` xattrs (macOS adds `com.apple.provenance` to new files).
 - `ninja TextMate/check_arch` (or `bin/check_arch [--strict] path…`) audits Mach-O files: error if no arm64 slice (needs Rosetta), warning (error with `--strict`) if Intel/PPC slices are present. Goal: ship no Intel code — Apple is ending Rosetta.
 
+## Iterating on bundles
+Use `bin/bundles` (see its header); don't rebuild the app to try a bundle change.
+1. `bin/bundles` shows what the running app uses from this checkout, and uncommitted changes. Changes you didn't make are the owner's: leave them alone, and ask before pushing a bundle that has them, because `push` commits the whole bundle.
+2. `bin/bundles edit --no-open «name»` links the bundle into the owner's live PostmodernMate. If it refuses because of a customized copy, ask; don't move or delete that copy. Never quit or restart the app: it may hold unsaved work.
+3. Edit the files in `Applications/TextMate/support/Bundles/«name».tmbundle`, never the links or the copy inside the app.
+   - Items (`Commands/*.tmCommand`, `Snippets/*.tmSnippet`, …) are XML property lists: escape `&` and `<` in inline scripts. Keep the `uuid` of an existing item; give a new one its own (`uuidgen`), and add it to `mainMenu` in `info.plist` if it belongs in the bundle's menu.
+   - The app reloads items by itself within seconds. Files in `Support` are read when a command runs.
+   - After adding a file to Bundle Support or Mail, run `edit` again: these are folders of links, because they contain tools from the build.
+4. Cover changes to scripts with tests in `Applications/TextMate/tests/bundles/test_«name».rb` (lowercase, `_` for spaces and punctuation; Bundle Support: `tests/bundle_support/`). Only that file is run and committed with the bundle; commit shared helpers and fixtures separately.
+5. `bin/bundles test «name»` until it passes. It doesn't run the command in the app: say what the owner should try there, and don't claim it works in the app before someone has.
+6. Add anything worth knowing to `llm/notes/`. `push` doesn't include it.
+7. `bin/bundles push «name» «message»` only when the owner asks to push: it commits and pushes the current branch straight away, including earlier unpushed commits. Don't use `--no-test` to get around a failure.
+8. Leave the bundle linked while the owner is trying it. `bin/bundles done «name»` goes back to the app's built-in copy, which lacks the changes until the app is rebuilt.
+
 ## Bundles shipped in the app
 - Bundles we maintain live in `Applications/TextMate/support/Bundles/` and are copied to the app's `Contents/SharedSupport/Bundles`: Bundle Support (provides `$TM_SUPPORT_PATH`) and upstream's mandatory + default bundles (Source, Text, C, Git, Ruby, …), vendored from `github.com/textmate/*.tmbundle` (base revisions in the "Vendor Bundle Support" / "Vendor TextMate’s default bundles" commits) and being ported off Ruby 1.8 and Intel-only binaries.
 - `BundlesManager` treats bundles found in the app as built in (installed, never downloaded/updated/uninstalled). There is no DefaultBundles.tbz anymore.
@@ -80,7 +94,6 @@ What this fork changed, why, and what is left to do: `llm/notes/`. Add to it as 
 - Ruby in bundles: infrastructure scripts use `#!/usr/bin/env tmruby` (Bundle Support `bin/tmruby`, runs `$TM_BUNDLED_RUBY`, the Ruby embedded in the app). Commands that run the user's code use `${TM_RUBY:-ruby}`. `ruby18`/`ruby20` are compatibility shims forwarding to `tmruby` (ruby18 strips `-K`/`-U`).
 - `tmruby` hides `RUBYOPT`, `GEM_HOME`, `GEM_PATH`, `BUNDLE_GEMFILE` etc. from the embedded Ruby (saved as `TMRUBY_ORIG_*`); `private/tmruby/tmruby_env.rb`, loaded via tmruby's own `RUBYOPT`, puts them back into `ENV` at startup, so the user's Ruby launched from a `tmruby` script still gets them. `RUBYLIB` is kept: bundles find their libraries through it (`bash_init.sh` adds Bundle Support's `lib`).
 - Available to `tmruby` scripts: the standard library and the default/bundled gems (json, yaml, openssl, net/http, rexml, csv, ostruct, base64, logger, minitest, …). Not available: gems from the user's Ruby.
-- To try changes without a rebuild: `bin/bundles edit «name»` makes the running app use the bundle in the checkout, `bin/bundles push «name» «message»` tests, commits and pushes only that bundle, `bin/bundles done «name»` undoes the link. See the script’s header.
 - No native code in shipped bundles (no Ruby C extensions, no helper binaries we don't build ourselves) — signing + arm64-only.
   - Helpers we build: `find_app` (Bundle Support), `cmark-gfm` (Bundle Support; vendored release in `Applications/cmark-gfm/vendor`, hand-written CMake headers in `include/`, see its README) and `par` (Mail's Reformat Quoted Text; vendored source in `Applications/par/src`) are rave targets placed into the bundles with `files @target …` in `Applications/TextMate/default.rave`. They are not in the source tree, so tests find them through `TM_BUILD_DIR` (set by `ninja`), `$TM_PAR`/`$TM_CMARK`, or `~/build/textmate/*/Applications/«target»/«target»` (`ninja par cmark-gfm`), else skip.
 - No Perl in shipped bundles (macOS's system Perl is deprecated; `test_no_perl.rb` checks): one-liners use sed (`LC_ALL=C` so non-UTF-8 text doesn't fail), bash or `"$TM_SUPPORT_PATH/bin/tmruby" -e`.
