@@ -116,8 +116,8 @@ with stubs for programs such as `open`.
 
 ## Icon
 
-`Applications/TextMate/AppIcon/generate_app_icon.py` draws it: the rounded square
-is a tablet with a white rim and a plum screen, with a cog and a silver pen. It is
+`Applications/TextMate/AppIcon/generate_app_icon.py` draws it: a cog and a
+silver pen on plum, without a rim, which made it look small in the Dock. It is
 modelled on an older TextMate-style icon julik likes, but drawn from scratch.
 Few, large shapes: versions with a pattern, and with faint lines of code behind the
 cog, were noise. (Until 2026-12-28 it was a tablet with a broken pediment.)

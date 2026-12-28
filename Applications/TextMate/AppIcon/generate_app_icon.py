@@ -2,12 +2,14 @@
 """Generate AppIcon.icon, PostmodernMate’s app icon (an Icon Composer document),
 and the cog of the document icons (DocumentIcons/cog.svg).
 
-The rounded square is a tablet with a white rim and a plum screen, with a large
-cog on it and a silver pen. No small details: they are noise at Dock size.
+A large cog and a silver pen on plum. No small details: they are noise at Dock
+size. They are centered by weight, not by outline: only the thin tip of the pen
+reaches far down. No rim around the plum: it made the icon look smaller than its
+neighbours.
 
 It is drawn as three SVG layers, front to back: pen, cog and screen, each with a
-dark mode variant. The rim is the icon’s background fill. Only the cog is Liquid
-Glass, the pen has its own highlights. macOS cuts it to the rounded square.
+dark mode variant. Only the cog is Liquid Glass, the pen has its own highlights.
+macOS cuts it to the rounded square.
 
 The output is checked in; change this script and run it again rather than editing
 the SVGs:
@@ -33,14 +35,14 @@ SIZE = 1024
 PALETTES = {
 	'light': {
 		'screen': ('#43105f', '#6b1a6c', '#96307c'),
-		'cog':    ('#f6eff8', '#d2b3d8', '#b583bd'),
-		'ring':   ('#8f5299', '#f3e6f5'),
+		'cog':    ('#ffffff', '#e7d3eb', '#d0a9d7'),
+		'ring':   ('#a66db1', '#fcf5fd'),
 		'edge':   ('#ffffff', 0.75),
 	},
 	'dark': {
 		'screen': ('#2c0a42', '#4c1250', '#701f5e'),
-		'cog':    ('#e6d9ea', '#bd9ac5', '#9a69a4'),
-		'ring':   ('#74407e', '#dccbe0'),
+		'cog':    ('#f5edf7', '#d5b9dc', '#b98dc3'),
+		'ring':   ('#8d5698', '#eee2f1'),
 		'edge':   ('#ffffff', 0.5),
 	},
 }
@@ -101,26 +103,24 @@ def cog (pal, cx, cy, R, edges=True):
 	return defs, body
 
 def app_cog (pal):
-	return svg(*cog(pal, 452, 500, 318))
+	return svg(*cog(pal, 446, 499, 286))
 
 def screen (pal):
 	a, b, c = pal['screen']
-	inset, r = 66, 172
-	body = [ f'<rect x="{inset}" y="{inset}" width="{SIZE - 2 * inset}" height="{SIZE - 2 * inset}" rx="{r}" fill="url(#screen)"/>' ]
-	return svg([ gradient('screen', [ (0, a), (0.55, b), (1, c) ], 420, inset, 600, SIZE - inset) ], body)
+	return svg([ gradient('screen', [ (0, a), (0.55, b), (1, c) ], 420, 0, 600, SIZE) ], [ f'<rect width="{SIZE}" height="{SIZE}" fill="url(#screen)"/>' ])
 
 def pen (pal):
 	H = 47
 	def metal (name, half, stops):
 		return gradient(name, stops, -half, 0, half, 0)
 	defs = [
-		metal('barrel', H, [ (0, '#9b9ba3'), (0.12, '#d9d9de'), (0.34, '#ffffff'), (0.58, '#e9e9ee'), (0.82, '#a9a9b2'), (1, '#77777f') ]),
-		metal('grip',   H, [ (0, '#66666e'), (0.15, '#a4a4ac'), (0.34, '#f2f2f5'), (0.55, '#b9b9c1'), (0.80, '#73737c'), (1, '#4b4b53') ]),
+		metal('barrel', H, [ (0, '#b6b6be'), (0.12, '#e6e6ea'), (0.34, '#ffffff'), (0.58, '#f3f3f6'), (0.82, '#c6c6ce'), (1, '#96969f') ]),
+		metal('grip',   H, [ (0, '#888891'), (0.15, '#c0c0c7'), (0.34, '#fafafc'), (0.55, '#d2d2d9'), (0.80, '#95959e'), (1, '#6d6d76') ]),
 		metal('knob',  17, [ (0, '#6f6f78'), (0.38, '#f4f4f7'), (1, '#5d5d66') ]),
 		metal('clip',  30, [ (0, '#19161c'), (0.4, '#5a545f'), (1, '#221f26') ]),
 	]
 	body = [
-		'<g transform="translate(566 938) rotate(23.5) scale(1.1)">',
+		'<g transform="translate(549 893) rotate(23.5) scale(0.99)">',
 		'<rect x="-17" y="-760" width="34" height="80" rx="9" fill="url(#knob)"/>',
 		f'<path fill="url(#barrel)" d="M {-H} -318 V -672 Q {-H} -704 {-H + 26} -704 H {H - 26} Q {H} -704 {H} -672 V -318 Z"/>',
 		'<path fill="#2a2630" d="M -9 -34 L -6 -8 Q 0 2 6 -8 L 9 -34 Z"/>',
@@ -154,8 +154,8 @@ def group (title, name, glass, shadow):
 
 icon = {
 	'fill-specializations': [
-		{ 'value': { 'linear-gradient': [ 'display-p3:1.00,1.00,1.00,1.00', 'display-p3:0.90,0.89,0.92,1.00' ] } },
-		{ 'appearance': 'dark', 'value': { 'linear-gradient': [ 'display-p3:0.27,0.25,0.30,1.00', 'display-p3:0.15,0.14,0.17,1.00' ] } },
+		{ 'value': { 'linear-gradient': [ 'srgb:0.26,0.06,0.37,1.00', 'srgb:0.59,0.19,0.49,1.00' ] } },
+		{ 'appearance': 'dark', 'value': { 'linear-gradient': [ 'srgb:0.17,0.04,0.26,1.00', 'srgb:0.44,0.12,0.37,1.00' ] } },
 	],
 	'groups': [ group('Pen', 'pen', False, 0.6), group('Cog', 'cog', True, 0.5), group('Screen', 'screen', False, 0) ],
 	'supported-platforms': { 'squares': [ 'macOS' ] },
