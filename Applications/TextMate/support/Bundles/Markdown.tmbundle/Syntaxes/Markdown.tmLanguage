@@ -476,6 +476,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.shell.embedded.markdown</string>
 									<key>patterns</key>
@@ -528,6 +530,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.ruby.embedded.markdown</string>
 									<key>patterns</key>
@@ -580,6 +584,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>text.html.erb.embedded.markdown</string>
 									<key>patterns</key>
@@ -632,6 +638,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.python.embedded.markdown</string>
 									<key>patterns</key>
@@ -684,6 +692,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.js.embedded.markdown</string>
 									<key>patterns</key>
@@ -736,6 +746,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.json.embedded.markdown</string>
 									<key>patterns</key>
@@ -788,6 +800,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.yaml.embedded.markdown</string>
 									<key>patterns</key>
@@ -840,6 +854,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>text.html.basic.embedded.markdown</string>
 									<key>patterns</key>
@@ -892,6 +908,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>text.xml.embedded.markdown</string>
 									<key>patterns</key>
@@ -944,6 +962,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.css.embedded.markdown</string>
 									<key>patterns</key>
@@ -996,6 +1016,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.sql.embedded.markdown</string>
 									<key>patterns</key>
@@ -1048,6 +1070,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>text.html.php.embedded.markdown</string>
 									<key>patterns</key>
@@ -1100,6 +1124,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.lua.embedded.markdown</string>
 									<key>patterns</key>
@@ -1152,6 +1178,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.diff.embedded.markdown</string>
 									<key>patterns</key>
@@ -1204,6 +1232,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.makefile.embedded.markdown</string>
 									<key>patterns</key>
@@ -1256,6 +1286,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.dockerfile.embedded.markdown</string>
 									<key>patterns</key>
@@ -1308,6 +1340,8 @@
 									<string>\G</string>
 									<key>while</key>
 									<string>^(?![ \t&gt;]*(?:`{3,}|~{3,})[ \t]*$)</string>
+									<key>applyWhileToContent</key>
+									<string>1</string>
 									<key>contentName</key>
 									<string>source.applescript.embedded.markdown</string>
 									<key>patterns</key>

@@ -67,7 +67,7 @@ Not the cause, though it is in the log every time: WebKit's
 - Grammar: fenced code, tables, task lists, `1)` lists, strikethrough, footnotes, alerts. Headings need a space (`#tag` is text), `_` inside a word is not emphasis. Bare links were already handled by Hyperlink Helper.
 - Tables without leading pipes: only the delimiter row is recognized; the parser sees one line at a time.
 - Fenced code uses the grammars of the other bundles, one rule per language in `raw_fenced`. Not C, C++, Objective-C and Apache: they include `$base`, which is the outermost grammar, so Markdown would apply inside braces. Loading them all costs about 0.1 s per Markdown document.
-- Known problem: unclosed code in a fence (`foo("`) keeps its colors past the closing fence. `parse()` checks `while` patterns only down to the first begin/end rule on the stack. Checking all of them would fix it, but would also end multi-paragraph HTML comments at blank lines unless the grammar gets a rule for those.
+- Unclosed code in a fence (`foo("`) used to keep its colors past the closing fence, as `parse()` checks `while` patterns only down to the first begin/end rule on the stack. The rule key `applyWhileToContent = 1` (ours, TextMate ignores it) ends a rule with everything opened inside it. Opt-in, as doing it for all rules would e.g. end multi-paragraph HTML comments at blank lines.
 - Tests parse with `gtm`, which uses the app's parser. `@gtm` in `ruby_test_deps` has it built first; that lookup in `bin/rave` never worked for the other helpers (`cmark-gfm`, `par`) either, because target names end in `/release`.
 
 ## Markdown Preview: GitHub's look, alerts, Mermaid

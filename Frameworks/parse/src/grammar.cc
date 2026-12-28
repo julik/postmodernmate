@@ -43,6 +43,7 @@ namespace parse
 			.map("while",               &rule_t::while_string                             )
 			.map("end",                 &rule_t::end_string                               )
 			.map("applyEndPatternLast", &rule_t::apply_end_last                           )
+			.map("applyWhileToContent", &rule_t::apply_while_to_content                   )
 			.map("include",             &rule_t::include_string                           )
 			.map("patterns",            &rule_t::children,             &convert_array     )
 			.map("captures",            &rule_t::captures,             &convert_dictionary)

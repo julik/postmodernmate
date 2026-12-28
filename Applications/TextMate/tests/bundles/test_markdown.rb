@@ -382,6 +382,13 @@ class TestMarkdown < Minitest::Test
     assert_match(/\Ameta\.paragraph\.markdown markup\.raw\.inline/, scopes("```not a fence``` x\n", 'not'))
   end
 
+  # Needs applyWhileToContent in the app’s parser
+  def test_grammar_unclosed_code
+    [ "```js\nfoo({ a: \"x\n```\n", "```ruby\nx = <<~A\n  \#{y\n```\n", "> ```sh\n> echo \"\n> ```\n", "~~~css\nxyz\n~~~\n" ].each do |code|
+      assert_equal 'markup.heading.1.markdown entity.name.section.markdown', scopes("#{code}# After\n", 'After'), code
+    end
+  end
+
   def test_grammar_fenced_code_languages
     grammar = OSX::PropertyList.load(File.binread(File.join(BUNDLE, 'Syntaxes/Markdown.tmLanguage')))
     rules = grammar['repository']['block']['repository']['raw_fenced']['patterns']

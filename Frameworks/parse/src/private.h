@@ -18,7 +18,7 @@ namespace parse
 	{
 		static size_t rule_id_counter;
 
-		rule_t () : rule_id(++rule_id_counter), include_string(NULL_STR), scope_string(NULL_STR), content_scope_string(NULL_STR), match_string(NULL_STR), while_string(NULL_STR), end_string(NULL_STR), apply_end_last(NULL_STR) { }
+		rule_t () : rule_id(++rule_id_counter), include_string(NULL_STR), scope_string(NULL_STR), content_scope_string(NULL_STR), match_string(NULL_STR), while_string(NULL_STR), end_string(NULL_STR), apply_end_last(NULL_STR), apply_while_to_content(NULL_STR) { }
 
 		size_t rule_id;
 
@@ -35,6 +35,7 @@ namespace parse
 		std::string end_string;
 
 		std::string apply_end_last;
+		std::string apply_while_to_content;
 
 		std::vector<rule_ptr> children;
 		repository_ptr captures;

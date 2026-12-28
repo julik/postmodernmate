@@ -365,6 +365,31 @@ namespace parse
 
 	static stack_ptr parse (char const* first, char const* last, stack_ptr stack, scopes_t& scopes, bool firstLine, size_t i)
 	{
+		// ===============================================================
+		// = end ‘applyWhileToContent’ rules together with their content =
+		// ===============================================================
+
+		stack_ptr ended;
+		for(stack_ptr node = stack; node; node = node->parent)
+		{
+			if(node->rule->apply_while_to_content == "1" && node->while_pattern && !regexp::search(node->while_pattern, first, last, first + i))
+				ended = node;
+		}
+
+		while(ended)
+		{
+			if(stack->content_scope_string != NULL_STR)
+				scopes.remove(i, stack->content_scope_string, true);
+			if(stack->scope_string != NULL_STR)
+				scopes.remove(i, stack->scope_string, true);
+
+			if(stack == ended)
+				ended.reset();
+			stack = stack->parent;
+			if(!ended && stack->while_pattern) // as below: \G must not match in the parent, else the rule can begin again
+				stack->anchor = i;
+		}
+
 		// ==============================
 		// = apply the ‘while’ patterns =
 		// ==============================
