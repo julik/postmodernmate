@@ -128,3 +128,14 @@ They are set in Monaco, off-black, from 128 pixels up. Core Graphics shadows ign
 the current transformation, so their offset and blur are scaled by hand.
 
 The Dock caches icons. If it shows an old one after a rebuild: `killall Dock`.
+
+## Working on bundles
+
+`bin/bundles` links a bundle from the checkout into the user's `Bundles` folder,
+which comes before the bundles in the app. The app follows the link and watches
+the target, so this needed no change in the app. Bundle Support and Mail contain
+tools that the build puts there (`files @… "SharedSupport/Bundles/…"` in
+`default.rave`), so for those it makes a folder of links, with the tools taken from
+the app. Run `edit` again after adding a file next to such a tool.
+
+Linked bundles are whatever is checked out: switching branches changes them too.

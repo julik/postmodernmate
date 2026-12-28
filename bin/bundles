@@ -1,0 +1,228 @@
+#!/usr/bin/env ruby
+# Work on shipped bundles with the running app, without rebuilding it.
+#
+# Usage: bin/bundles                      what is being edited, and what has changed
+#        bin/bundles edit «name»…         let the app use the bundle in this checkout, and open it
+#        bin/bundles test «name»…         check the bundle and run its tests
+#        bin/bundles push «name» «message»   test, commit only this bundle, push
+#        bin/bundles done «name»…|--all   let the app use its own copy again
+#
+# ‘edit’ links the bundle into ~/Library/Application Support/PostmodernMate/Bundles,
+# which comes before the bundles in the app. The app watches it: changes to
+# commands, snippets etc. show up in about a second, files in Support are read
+# each time anyway. The Bundle Editor saves into this checkout too.
+#
+# ‘edit --no-open’ only links, ‘push --no-test’ skips the tests.
+require 'fileutils'
+require 'open3'
+require 'rbconfig'
+
+$stdout.sync = true # keep the order of messages when not in a terminal
+
+ROOT    = File.realpath(File.join(__dir__, '..'))
+SOURCES = 'Applications/TextMate/support/Bundles'
+TESTS   = 'Applications/TextMate/tests'
+LINKS   = ENV['TM_BUNDLE_LINKS'] || File.expand_path('~/Library/Application Support/PostmodernMate/Bundles')
+BUILT   = File.expand_path('~/build/textmate/release/Applications/TextMate/PostmodernMate.app')
+APP     = ENV['TM_APP'] || [ '/Applications/PostmodernMate.app', BUILT ].find { |path| File.directory?(path) } || BUILT
+MARKER  = '.linked-by-bin-bundles'
+
+def fail!(message)
+  abort "bundles: #{message}"
+end
+
+def git(*args)
+  output, status = Open3.capture2('git', '-C', ROOT, *args)
+  fail! "git #{args.first} failed" unless status.success?
+  output
+end
+
+class Bundle
+  attr_reader :name
+
+  def self.all
+    Dir.children(File.join(ROOT, SOURCES)).grep(/\.tmbundle\z/).sort.map { |dir| new(dir.delete_suffix('.tmbundle')) }
+  end
+
+  def self.find(name)
+    wanted = File.basename(name.chomp('/'), '.tmbundle').downcase
+    all.find { |bundle| bundle.name.downcase == wanted } || fail!("no bundle ‘#{name}’ in #{SOURCES}. There are: #{all.map(&:name).join(', ')}")
+  end
+
+  def initialize(name)
+    @name = name
+  end
+
+  def source = "#{SOURCES}/#{name}.tmbundle"
+  def path   = File.join(ROOT, source)
+  def link   = File.join(LINKS, "#{name}.tmbundle")
+
+  # Tools that the build puts into the bundle, so they are not in this checkout
+  def tools
+    File.read(File.join(ROOT, 'Applications/TextMate/default.rave')).scan(/^\s*files\s+@(\S+)\s+"SharedSupport\/Bundles\/#{Regexp.escape(name)}\.tmbundle\/([^"]+)"/).map { |tool, dir| File.join(dir, tool) }
+  end
+
+  def linked?
+    File.symlink?(link) ? File.expand_path(File.readlink(link), LINKS) == path : File.exist?(File.join(link, MARKER))
+  end
+
+  def link!
+    if linked?
+      unlink! unless File.symlink?(link)
+    elsif File.symlink?(link) || File.exist?(link)
+      fail! "#{link} exists already, with your own changes to this bundle. Move it away first."
+    end
+    return if File.symlink?(link)
+
+    tools.each { |tool| fail! "#{tool} is not in #{APP}" unless File.exist?(app_path(tool)) }
+    FileUtils.mkdir_p(LINKS)
+    if tools.empty?
+      File.symlink(path, link)
+    else
+      # Next to the link, so that the app never sees half of it
+      temporary = "#{link}.new"
+      FileUtils.rm_r(temporary) if File.exist?(temporary)
+      Dir.mkdir(temporary)
+      File.write(File.join(temporary, MARKER), "Links to #{path}\n")
+      link_tree('', temporary)
+      File.rename(temporary, link)
+    end
+  end
+
+  def unlink!
+    return unless linked?
+    # Links are removed, not followed
+    File.symlink?(link) ? File.unlink(link) : FileUtils.rm_r(link)
+  end
+
+  def test_files
+    if name == 'Bundle Support'
+      own = Dir.glob("#{TESTS}/bundle_support/test_*.rb", base: ROOT)
+    else
+      own = [ "#{TESTS}/bundles/test_#{name.downcase.gsub(/\W+/, '_')}.rb" ]
+    end
+    own.select { |file| File.exist?(File.join(ROOT, file)) }
+  end
+
+  def changes
+    git('-c', 'core.quotePath=false', 'status', '--porcelain', '--untracked-files=all', '--', source, *test_files).lines(chomp: true)
+  end
+
+  def newer_than_app?
+    output, = Open3.capture2e('diff', '-rq', '-x', '.*', '-x', '__pycache__', path, app_path(''))
+    output.lines.any? { |line| !line.start_with?("Only in #{app_path('')}") }
+  end
+
+  def test
+    plists = Dir.glob('**/{info.plist,*.tm[A-Z]*}', base: path).select { |file| File.file?(File.join(path, file)) }
+    output, status = Open3.capture2e('plutil', '-lint', '-s', *plists, chdir: path)
+    unless status.success?
+      puts output
+      return false
+    end
+
+    general = Dir.glob("#{TESTS}/bundles/test_{*_sources,no_perl}.rb", base: ROOT)
+    files   = test_files + general
+    return true if files.empty?
+
+    ruby = [ File.expand_path('~/build/textmate/_Embed/build_ruby/bin/ruby'), app_ruby ].find { |file| File.executable?(file) } || RbConfig.ruby
+    env  = { 'LC_ALL' => 'en_US.UTF-8', 'RUBYOPT' => nil, 'BUNDLE_GEMFILE' => nil }
+    output, status = Open3.capture2e(env, ruby, File.join(ROOT, 'bin/run_ruby_tests'), *files, chdir: ROOT)
+    puts status.success? ? "#{name}: #{output.scan(/^(\d+) runs/).flatten.sum(&:to_i)} tests passed" : output
+    status.success?
+  end
+
+  private
+
+  def app_path(file) = File.join(APP, 'Contents/SharedSupport/Bundles', "#{name}.tmbundle", file)
+  def app_ruby       = File.join(APP, 'Contents/SharedSupport/Ruby/bin/ruby')
+
+  # Real directories down to the tools, links for everything else
+  def link_tree(dir, destination)
+    here  = tools.select { |tool| dir.empty? || tool.start_with?("#{dir}/") }
+    inner = here.map { |tool| tool.delete_prefix("#{dir}/").split('/').first }.uniq
+    from  = File.join(path, dir)
+
+    (File.directory?(from) ? Dir.children(from) : []).each do |child|
+      File.symlink(File.join(from, child), File.join(destination, child)) unless inner.include?(child)
+    end
+    inner.each do |child|
+      file = dir.empty? ? child : "#{dir}/#{child}"
+      if tools.include?(file)
+        File.symlink(app_path(file), File.join(destination, child))
+      else
+        Dir.mkdir(File.join(destination, child))
+        link_tree(file, File.join(destination, child))
+      end
+    end
+  end
+end
+
+def status
+  linked, others = Bundle.all.partition(&:linked?)
+  puts linked.empty? ? 'The app uses its own bundles. Start with: bin/bundles edit «name»' : 'The app uses these from the checkout:'
+  linked.each do |bundle|
+    puts "  #{bundle.name}"
+    bundle.changes.each { |line| puts "    #{line}" }
+  end
+
+  changed = others.reject { |bundle| bundle.changes.empty? }
+  puts "Changed, but the app does not use them: #{changed.map(&:name).join(', ')}" unless changed.empty?
+end
+
+def push(bundle, message, test:)
+  fail! 'say what you changed: bin/bundles push «name» «message»' if message.to_s.strip.empty?
+  branch = git('branch', '--show-current').strip
+  fail! 'not on a branch' if branch.empty?
+
+  if bundle.changes.empty?
+    fail! "nothing has changed in #{bundle.name}"
+  elsif test && !bundle.test
+    fail! 'nothing was committed. Fix the above, or use --no-test.'
+  end
+
+  message = "#{bundle.name}: #{message}" unless message.start_with?("#{bundle.name}:")
+  paths   = [ bundle.source, *bundle.test_files ]
+  git('add', '--all', '--', *paths)
+  git('commit', '--quiet', '-m', message, '--', *paths)
+  puts git('show', '--stat', '--format=%h %s', 'HEAD')
+  system('git', '-C', ROOT, 'push', '--quiet', 'origin', branch) || fail!("committed, but not pushed. If GitHub has newer commits: git pull --rebase, then git push")
+  puts "Pushed to #{branch}."
+end
+
+options, args = ARGV.partition { |arg| arg.start_with?('--') }
+command = args.shift
+allowed = { 'edit' => %w[ --no-open ], 'push' => %w[ --no-test ], 'done' => %w[ --all ] }.fetch(command, [])
+usage   = -> { abort File.readlines(__FILE__)[1..].take_while { |line| line.start_with?('#') }.map { |line| line.sub(/\A# ?/, '') }.join }
+usage.call unless (options - allowed).empty?
+
+case command
+when nil, 'status'
+  status
+when 'edit'
+  usage.call if args.empty?
+  bundles = args.map { |name| Bundle.find(name) }
+  bundles.each do |bundle|
+    bundle.link!
+    puts "The app now uses #{bundle.source}"
+  end
+  unless options.include?('--no-open')
+    system('pmate', *bundles.map(&:path)) || puts('Could not open it: install pmate from Preferences → Terminal.')
+  end
+when 'test'
+  usage.call if args.empty?
+  exit args.map { |name| Bundle.find(name) }.map(&:test).all?
+when 'push'
+  usage.call unless args.size.between?(1, 2)
+  push(Bundle.find(args[0]), args[1], test: !options.include?('--no-test'))
+when 'done'
+  bundles = options.include?('--all') ? Bundle.all.select(&:linked?) : args.map { |name| Bundle.find(name) }
+  usage.call if bundles.empty? && !options.include?('--all')
+  bundles.each do |bundle|
+    bundle.unlink!
+    puts "The app uses its own #{bundle.name} again."
+    puts '  That one is older than the checkout: rebuild the app to get your changes.' if bundle.newer_than_app?
+  end
+else
+  usage.call
+end
