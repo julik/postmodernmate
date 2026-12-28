@@ -136,7 +136,7 @@ class Parser
       if command == :prelude && args == [ 'none' ]
         # Not a glob, see ‘prelude none’ below
       elsif [ :prelude, :sources, :headers, :tests, :cxx_tests, :ruby_tests, :ruby_test_deps ].include?(command)
-        inputs, args = args, []
+        args, inputs = args.partition { |e| e.start_with?('@') } # @«target», see ruby_test_deps
       elsif [ :files, :copy ].include?(command)
         args, inputs = args.partition { |e| e.start_with?('@') }
         args.push(inputs.pop)
@@ -1581,8 +1581,12 @@ module Target
 
         # Helpers built by other targets and placed into this one with ‘files @«target»’ (e.g. par
         # in the Mail bundle) are built first, and TM_BUILD_DIR tells the tests where to find them.
-        helpers = Array(target[:files]).flat_map { |_, files| files }.grep(/\A@([^\/]+)/) { $1 }.uniq.flat_map do |name|
-          (archs = targets[name]) ? assets_with_executable(archs, targets).map(&:first) : []
+        # ‘@«target»’ in ruby_test_deps does the same for tools that only the tests need.
+        tools, deps = Array(target[:ruby_test_deps]).partition { |dep| dep.start_with?('@') }
+        config  = target[:identifier][/\/.*/]
+        tools   = tools.map { |tool| "#{tool}#{config}" }
+        helpers = (Array(target[:files]).flat_map { |_, files| files } + tools).grep(/\A@(.+)/) { $1 }.uniq.flat_map do |name|
+          assets_with_executable(targets.fetch(name), targets).map(&:first)
         end
         # Rules are shared by all configs: derive the build dir from the stamp, «builddir»/_Test/«name»/«stamp».
         run = "TM_BUILD_DIR=\"$(cd \"$(dirname $out)/../..\" && pwd)\" #{ruby} -w #{__dir__}/run_ruby_tests $in"
@@ -1593,7 +1597,7 @@ module Target
           out:          stamp,
           command:      "#{run} && touch $out",
           description:  "Run Ruby tests for ‘#{target[:name]}’…",
-          dependencies: [ ruby, "#{__dir__}/run_ruby_tests", *Array(target[:ruby_test_deps]), *helpers ],
+          dependencies: [ ruby, "#{__dir__}/run_ruby_tests", *deps, *helpers ],
           pool:         'console',
         }
 
