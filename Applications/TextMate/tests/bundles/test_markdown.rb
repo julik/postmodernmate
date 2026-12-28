@@ -1,6 +1,7 @@
 require_relative 'helper'
 require 'tempfile'
 require 'tmpdir'
+require 'uri'
 
 # Markdown bundle: list editing (Support/lib/markdown.rb), emphasis and
 # heading commands, and the preview, run the way TextMate runs commands.
@@ -253,6 +254,48 @@ class TestMarkdown < Minitest::Test
     assert_equal '![${1:Été Photo Of My Cat.2}](img/été_photo-of%20my%20cat.2.png)', out.force_encoding('UTF-8')
   end
 
+  def preview (doc, env = {})
+    run_command('Markdown preview.plist', doc, { 'TM_LINE_NUMBER' => '1' }.merge(env))
+  end
+
+  def test_preview_alerts
+    BundleSupportTest.skip_unless_cmark(self)
+    out = preview("> [!NOTE]\n> Some *text*\n\n> [!warning]\n>\n> - a\n\n> [!OTHER]\n> x\n\n```\n> [!TIP]\n```\n")
+    assert_includes out, %Q{<blockquote class="alert alert-note">\n<p class="alert-title">Note</p>\n<p>Some <em>text</em></p>\n</blockquote>}
+    assert_includes out, %Q{<blockquote class="alert alert-warning">\n<p class="alert-title">Warning</p>\n<ul>}
+    assert_includes out, "<p>[!OTHER]\nx</p>"
+    assert_includes out, '&gt; [!TIP]'
+
+    # The element to scroll to can be the alert’s title
+    out = preview("text\n\n> [!TIP]\n> x\n\nmore\n", 'TM_LINE_NUMBER' => '10')
+    assert_includes out, '<p id="scroll_to_here" class="alert-title">Tip</p>'
+  end
+
+  def test_preview_scripts
+    BundleSupportTest.skip_unless_cmark(self)
+    scripts = ->(out) { out.scan(/<script src="([^"]+)"/).flatten.map { |url| File.basename(url) } }
+    assert_equal %w[ preview.js ], scripts.(preview("# x\n\n```\ncode\n```\n"))
+    assert_equal %w[ highlight.min.js preview.js ], scripts.(preview("```ruby\nputs\n```\n"))
+    assert_equal %w[ pele.global.js preview.js ], scripts.(preview("```mermaid\ngraph TD; A-->B\n```\n"))
+
+    # Nothing comes from the network, and every file is there
+    out = preview("```mermaid\ngraph TD; A-->B\n```\n~~~sh\nls\n~~~\n")
+    urls = out.scan(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/).flatten
+    assert_equal 4, urls.size
+    urls.each { |url| assert_path_exists URI::RFC2396_PARSER.unescape(url.delete_prefix('file://')) }
+  end
+
+  def test_preview_escapes
+    BundleSupportTest.skip_unless_cmark(self)
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "it's <b> #1?.md")
+      File.write(path, '')
+      out = preview("```js\n</code></pre><script>x</script>\n```\n", 'TM_FILEPATH' => path)
+      assert_includes out, "/it&#39;s%20%3Cb%3E%20%231%3F.md'>"
+      assert_includes out, '&lt;/code&gt;&lt;/pre&gt;&lt;script&gt;x&lt;/script&gt;'
+    end
+  end
+
   # Rendered by cmark-gfm (Bundle Support’s bin/markdown_to_html), or $TM_MARKDOWN.
   def test_preview
     BundleSupportTest.skip_unless_cmark(self)
@@ -291,5 +334,122 @@ class TestMarkdown < Minitest::Test
       out = run_command('Markdown preview.plist', doc, env.merge('TM_MARKDOWN' => fake))
       assert_includes out, '<p id="scroll_to_here" >Paragraph 5</p>'
     end
+  end
+
+  # ===========
+  # = Grammar =
+  # ===========
+
+  # Returns the scopes at the first occurrence of each text, as parsed by the app’s parser (gtm).
+  def scopes (doc, *texts)
+    config = %w[ release debug ].map { |name| File.expand_path("~/build/textmate/#{name}") }
+    gtm = [ ENV['TM_BUILD_DIR'], *config ].compact.map { |dir| File.join(dir, 'Applications/gtm/gtm') }.find { |path| File.executable?(path) }
+    skip 'gtm is not built (run ‘ninja gtm’)' unless gtm
+
+    grammars = Dir.glob(File.join(BundlesTest::DIR, '*.tmbundle/Syntaxes/*.{plist,tmLanguage}'))
+    out, err, status = Open3.capture3(gtm, '-g', 'text.html.markdown', *grammars, stdin_data: doc)
+    assert status.success?, err
+
+    stack, plain, at = [], +'', []
+    out.force_encoding('UTF-8').scan(/<(\/)?([^>]+)>|([^<]+)/) do |close, scope, text|
+      if text
+        text = text.gsub('&lt;', '<').gsub('&gt;', '>').gsub('&amp;', '&')
+        plain << text
+        text.each_char { at << stack.join(' ') }
+      else
+        close ? stack.pop : stack.push(scope)
+      end
+    end
+    assert_equal doc, plain.delete_suffix("\n")
+    res = texts.map { |text| at.fetch(plain.index(text)) }
+    res.size == 1 ? res.first : res
+  end
+
+  def test_grammar_fenced_code
+    doc = "Text\n```ruby\n# comment\nclass Foo; end\n```\n# After\n"
+    comment, name, after = scopes(doc, 'comment', 'Foo', 'After')
+    assert_match(/\Amarkup\.raw\.block\.fenced\.markdown source\.ruby\.embedded\.markdown comment\./, comment)
+    assert_match(/entity\.name\.type\.class\.ruby\z/, name)
+    assert_equal 'markup.heading.1.markdown entity.name.section.markdown', after
+
+    # No language, or one we can’t highlight: one color
+    [ "```\n# x\n```\nafter\n", "```c\n# x\n```\nafter\n", "~~~ whatever {a=b}\n# x\n~~~\nafter\n", "````ruby\n```\n# x\n````\nafter\n" ].each do |other|
+      assert_equal [ 'markup.raw.block.fenced.markdown', 'meta.paragraph.markdown' ], scopes(other, '# x', 'after'), other
+    end
+
+    assert_equal 'meta.paragraph.markdown', scopes("```sh\n```\nafter\n", 'after') # empty
+    assert_match(/\Amarkup\.quote.*comment\.line/, scopes("> ```sh\n> ls # x\n> ```\n", '# x'))
+    assert_match(/\Ameta\.paragraph\.markdown markup\.raw\.inline/, scopes("```not a fence``` x\n", 'not'))
+  end
+
+  def test_grammar_fenced_code_languages
+    grammar = OSX::PropertyList.load(File.binread(File.join(BUNDLE, 'Syntaxes/Markdown.tmLanguage')))
+    rules = grammar['repository']['block']['repository']['raw_fenced']['patterns']
+    shipped = Dir.glob(File.join(BundlesTest::DIR, '*.tmbundle/Syntaxes/*.{plist,tmLanguage}')).to_h { |path| [ OSX::PropertyList.load(File.binread(path))['scopeName'], File.binread(path) ] }
+    languages = rules.filter_map { |rule| [ rule['begin'][/\(\?i:([^)]+)\)/, 1], rule['patterns'][0]['patterns'][0]['include'] ] if rule['patterns'] }
+    assert_operator languages.size, :>, 10
+    languages.each do |names, scope|
+      assert shipped.key?(scope), scope
+      refute_includes shipped[scope], '$base', "#{scope} would include Markdown"
+    end
+
+    languages.each do |names, scope|
+      name = names.split('|').last
+      assert_operator scopes("```#{name}\nxyz\n```\n", 'xyz'), :start_with?, "markup.raw.block.fenced.markdown #{scope}.embedded.markdown"
+    end
+  end
+
+  def test_grammar_table
+    doc = "| Name | a\\|b |\n|:-----|---:|\n| `x` | **y** |\n\nafter\n"
+    pipe, name, escaped, delimiter, code, bold, after = scopes(doc, '|', 'Name', '\\|', ':--', 'x', 'y', 'after')
+    assert_equal 'markup.other.table.markdown punctuation.definition.table.markdown', pipe
+    assert_equal 'markup.other.table.markdown', name
+    assert_equal 'markup.other.table.markdown constant.character.escape.markdown', escaped
+    assert_equal pipe, delimiter
+    assert_includes code, 'markup.raw.inline'
+    assert_includes bold, 'markup.bold'
+    assert_equal 'meta.paragraph.markdown', after
+    assert_includes scopes("a | b\n--- | ---\n1 | 2\n", '---'), 'punctuation.definition.table'
+  end
+
+  def test_grammar_lists
+    box, done, text, paren = scopes("- [ ] todo\n- [x] done\n\n1) one\n", '[ ]', '[x]', 'todo', '1)')
+    assert_equal 'markup.list.unnumbered.markdown constant.language.task.markdown', box
+    assert_equal box, done
+    assert_equal 'markup.list.unnumbered.markdown meta.paragraph.markdown', text
+    assert_equal 'markup.list.numbered.markdown punctuation.definition.list.markdown', paren
+    refute_includes scopes("- [x](http://a.b)\n", '[x'), 'task'
+  end
+
+  def test_grammar_inline
+    struck, one, plain, home = scopes("~~two~~ ~one~ plain ~/bin ~/lib\n", 'two', 'one', 'plain', 'bin')
+    assert_equal 'meta.paragraph.markdown markup.strikethrough.markdown', struck
+    assert_equal struck, one
+    assert_equal 'meta.paragraph.markdown', plain
+    assert_equal plain, home
+
+    assert_equal [ 'meta.paragraph.markdown' ] * 2, scopes("snake_case_name and a__b__c\n", 'case', 'b__')
+    %w[ _x_ *x* a*x*b _x_y_ ].each { |text| assert_includes scopes("#{text}\n", 'x'), 'markup.italic', text }
+    %w[ __x__ **x** a**x**b ].each { |text| assert_includes scopes("#{text}\n", 'x'), 'markup.bold', text }
+    assert_equal 'meta.paragraph.markdown', scopes("#hashtag\n", 'hashtag')
+  end
+
+  def test_grammar_footnotes_and_alerts
+    ref, note, more, after = scopes("text[^a]\n\n[^a]: The *note*\n\n    more\n\nafter\n", 'a]', 'note', 'more', 'after')
+    assert_equal 'meta.paragraph.markdown meta.footnote.reference.markdown constant.other.reference.footnote.markdown', ref
+    assert_match(/\Ameta\.footnote\.definition\.markdown .*markup\.italic/, note)
+    assert_match(/\Ameta\.footnote\.definition\.markdown/, more)
+    assert_equal 'meta.paragraph.markdown', after
+
+    alert, body = scopes("> [!NOTE]\n> body\n", '[!NOTE]', 'body')
+    assert_equal 'markup.quote.markdown keyword.other.alert.markdown', alert
+    assert_equal 'markup.quote.markdown meta.paragraph.markdown', body
+    refute_includes scopes("[!NOTE]\n", 'NOTE'), 'alert'
+  end
+
+  # Everything is shown in the font chosen in the app
+  def test_no_bundle_sets_a_font
+    items = Dir.glob(File.join(BundlesTest::DIR, '*.tmbundle/Preferences/*')).select { |path| File.read(path, encoding: 'UTF-8').match?(/<key>font(?:Name|Size)</) }
+    assert_empty items
   end
 end

@@ -1,0 +1,98 @@
+/* Markdown Preview, after GitHub’s look. Follows the system’s light or dark appearance. */
+
+:root {
+	color-scheme: light dark;
+	--fg:     light-dark(#1f2328, #f0f6fc);
+	--muted:  light-dark(#59636e, #9198a1);
+	--bg:     light-dark(#ffffff, #0d1117);
+	--soft:   light-dark(#f6f8fa, #151b23);
+	--border: light-dark(#d1d9e0, #3d444d);
+	--link:   light-dark(#0969da, #4493f8);
+	--mono:   ui-monospace, Menlo, monospace;
+}
+
+body {
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 32px;
+	color: var(--fg);
+	background: var(--bg);
+	font: 16px/1.5 -apple-system, sans-serif;
+	overflow-wrap: break-word;
+}
+
+body > :first-child { margin-top: 0; }
+
+h1, h2, h3, h4, h5, h6 { margin: 24px 0 16px; line-height: 1.25; font-weight: 600; }
+h1, h2 { padding-bottom: .3em; border-bottom: 1px solid var(--border); }
+h1 { font-size: 2em; }
+h2 { font-size: 1.5em; }
+h3 { font-size: 1.25em; }
+h4 { font-size: 1em; }
+h5 { font-size: .875em; }
+h6 { font-size: .85em; color: var(--muted); }
+
+p, blockquote, ul, ol, dl, table, pre, .mermaid { margin: 0 0 16px; }
+ul, ol { padding-left: 2em; }
+li + li { margin-top: .25em; }
+li > ul, li > ol { margin-bottom: 0; }
+li:has(> input[type=checkbox], > p:first-child > input[type=checkbox]) { list-style: none; }
+li > input[type=checkbox], li > p:first-child > input[type=checkbox] { margin: 0 .2em .25em -1.4em; vertical-align: middle; }
+
+a { color: var(--link); text-underline-offset: .2em; }
+img { max-width: 100%; }
+hr { height: 4px; margin: 24px 0; border: 0; background: var(--border); }
+
+table { display: block; width: max-content; max-width: 100%; overflow: auto; border-collapse: collapse; }
+th, td { padding: 6px 13px; border: 1px solid var(--border); }
+tr:nth-child(2n) td { background: var(--soft); }
+
+code, kbd, samp { font: 85%/1.45 var(--mono); }
+code { padding: .2em .4em; border-radius: 6px; background: light-dark(#818b981f, #656c7633); }
+kbd { padding: .2em .4em; border: 1px solid var(--border); border-radius: 6px; background: var(--soft); }
+pre { padding: 16px; overflow: auto; border-radius: 6px; background: var(--soft); font: 85%/1.45 var(--mono); }
+pre code { padding: 0; background: none; font-size: 100%; }
+
+blockquote { padding: 0 1em; color: var(--muted); border-left: .25em solid var(--border); }
+blockquote > :last-child { margin-bottom: 0; }
+
+.alert { color: inherit; border-color: var(--alert); padding: 8px 1em; }
+.alert-title { color: var(--alert); font-weight: 500; }
+.alert-note      { --alert: light-dark(#0969da, #4493f8); }
+.alert-tip       { --alert: light-dark(#1a7f37, #3fb950); }
+.alert-important { --alert: light-dark(#8250df, #ab7df8); }
+.alert-warning   { --alert: light-dark(#9a6700, #d29922); }
+.alert-caution   { --alert: light-dark(#d1242f, #f85149); }
+
+.footnotes { margin-top: 32px; border-top: 1px solid var(--border); padding-top: 16px; color: var(--muted); font-size: 85%; }
+.footnote-ref a, .footnote-backref { text-decoration: none; }
+
+.mermaid {
+	--pele-bg: var(--bg);
+	--pele-fg: var(--fg);
+	--pele-muted: var(--muted);
+	--pele-line: var(--muted);
+	--pele-surface: var(--soft);
+	--pele-border: var(--border);
+	--pele-accent: var(--link);
+	text-align: center;
+}
+.mermaid .pele-error { text-align: left; }
+
+.hljs-comment, .hljs-quote { color: var(--muted); }
+.hljs-keyword, .hljs-type, .hljs-template-tag { color: light-dark(#cf222e, #ff7b72); }
+.hljs-string, .hljs-regexp, .hljs-link { color: light-dark(#0a3069, #a5d6ff); }
+.hljs-title, .hljs-section { color: light-dark(#6639ba, #d2a8ff); }
+.hljs-number, .hljs-literal, .hljs-attr, .hljs-attribute, .hljs-variable, .hljs-symbol, .hljs-meta, .hljs-operator { color: light-dark(#0550ae, #79c0ff); }
+.hljs-name, .hljs-selector-tag, .hljs-selector-class, .hljs-selector-id { color: light-dark(#116329, #7ee787); }
+.hljs-built_in { color: light-dark(#953800, #ffa657); }
+.hljs-subst { color: var(--fg); }
+.hljs-addition { color: light-dark(#116329, #aff5b4); background: light-dark(#dafbe1, #033a16); }
+.hljs-deletion { color: light-dark(#82071e, #ffdcd7); background: light-dark(#ffebe9, #67060c); }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 600; }
+
+@media print {
+	:root { color-scheme: light; }
+	body { max-width: none; padding: 0; }
+}

@@ -60,3 +60,18 @@ raises `SystemExit`. TextMate's bundle does the same. They now say why, through
 Not the cause, though it is in the log every time: WebKit's
 `loadResourceSynchronously: failed calling tryLoadingSynchronouslyUsingURLSchemeHandler
 (error=0)`. Synchronous `TextMate.system()` works regardless.
+
+## Markdown editing: GitHub's syntax, one font
+
+- Font: the Themes bundle set Baskerville for `markup.heading` and Courier for `markup.raw.block` in every theme. Removed, so Textile lost them too. IDLE had no colors for markup and got some; the other themes are unchanged, and several have none (e.g. Amy, LAZY, iPlastic).
+- Grammar: fenced code, tables, task lists, `1)` lists, strikethrough, footnotes, alerts. Headings need a space (`#tag` is text), `_` inside a word is not emphasis. Bare links were already handled by Hyperlink Helper.
+- Tables without leading pipes: only the delimiter row is recognized; the parser sees one line at a time.
+- Fenced code uses the grammars of the other bundles, one rule per language in `raw_fenced`. Not C, C++, Objective-C and Apache: they include `$base`, which is the outermost grammar, so Markdown would apply inside braces. Loading them all costs about 0.1 s per Markdown document.
+- Known problem: unclosed code in a fence (`foo("`) keeps its colors past the closing fence. `parse()` checks `while` patterns only down to the first begin/end rule on the stack. Checking all of them would fix it, but would also end multi-paragraph HTML comments at blank lines unless the grammar gets a rule for those.
+- Tests parse with `gtm`, which uses the app's parser. `@gtm` in `ruby_test_deps` has it built first; that lookup in `bin/rave` never worked for the other helpers (`cmark-gfm`, `par`) either, because target names end in `/release`.
+
+## Markdown Preview: GitHub's look, alerts, Mermaid
+
+- The command writes its own page (`Support/preview/`), not `TextMate::HTMLOutput`, whose web themes ignore dark mode; the theme menu is gone from this preview. cmark-gfm does tables, task lists, strikethrough, autolinks and footnotes; the command turns `> [!NOTE]` etc. into alerts.
+- `vendor/pele` (Mermaid, by kepano) and `vendor/highlight.js` are unmodified and pinned, see their READMEs; they load only when a document needs them.
+- A refresh rewrites the page in the same window, so `preview.js` must not declare top-level `const`/`let`. `<base>` points at the document, so `preview.js` handles `#…` links itself.
