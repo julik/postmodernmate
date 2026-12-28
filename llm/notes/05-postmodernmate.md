@@ -124,5 +124,7 @@ cog, were noise. (Until 2026-12-28 it was a tablet with a broken pediment.)
 
 The script also writes `DocumentIcons/cog.svg`, which the document icons use. Their
 labels are filename extensions, one per icon, in `DocumentIcons.docicons`.
+They are set in Monaco, off-black, from 128 pixels up. Core Graphics shadows ignore
+the current transformation, so their offset and blur are scaled by hand.
 
 The Dock caches icons. If it shows an old one after a rebuild: `killall Dock`.

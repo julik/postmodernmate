@@ -73,18 +73,18 @@ func flapPath () -> CGPath {
 
 func drawLabel (_ text: String, in ctx: CGContext) {
 	let maxWidth = page.width - 2 * 56
-	var size: CGFloat = 150
+	var size: CGFloat = 88
 	var line: CTLine
 	repeat {
-		let font = NSFont.systemFont(ofSize: size, weight: .bold)
-		let attributes: [NSAttributedString.Key: Any] = [ .font: font, .foregroundColor: NSColor(srgbRed: 0.29, green: 0.08, blue: 0.39, alpha: 1) ]
+		let font = NSFont(name: "Monaco", size: size) ?? NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+		let attributes: [NSAttributedString.Key: Any] = [ .font: font, .foregroundColor: NSColor(srgbRed: 0.17, green: 0.17, blue: 0.18, alpha: 1) ]
 		line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes))
 		size -= 4
 	} while CTLineGetTypographicBounds(line, nil, nil, nil) > maxWidth && size > 40
 	let width = CTLineGetTypographicBounds(line, nil, nil, nil)
 	ctx.saveGState()
 	ctx.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
-	ctx.textPosition = CGPoint(x: page.midX - width / 2, y: 836)
+	ctx.textPosition = CGPoint(x: page.midX - width / 2, y: 810)
 	CTLineDraw(line, ctx)
 	ctx.restoreGState()
 }
@@ -96,9 +96,14 @@ func render (label: String, pixels: Int) -> CGImage {
 	ctx.scaleBy(x: scale, y: -scale)  // 1024 canvas, y down
 	ctx.interpolationQuality = .high
 
+	// Shadows ignore the transformation above: their offset is in pixels, y up.
+	func setShadow (x: CGFloat, down: CGFloat, blur: CGFloat, alpha: CGFloat) {
+		ctx.setShadow(offset: CGSize(width: x * scale, height: -down * scale), blur: blur * scale, color: CGColor(gray: 0, alpha: alpha))
+	}
+
 	// Page with a soft shadow and a subtle top-to-bottom shading.
 	ctx.saveGState()
-	ctx.setShadow(offset: CGSize(width: 0, height: -10), blur: 24, color: CGColor(gray: 0, alpha: 0.28))
+	setShadow(x: 0, down: 16, blur: 44, alpha: 0.32)
 	ctx.addPath(pagePath())
 	ctx.setFillColor(CGColor(gray: 1, alpha: 1))
 	ctx.fillPath()
@@ -116,9 +121,11 @@ func render (label: String, pixels: Int) -> CGImage {
 	ctx.strokePath()
 	ctx.restoreGState()
 
-	// Folded corner.
+	// Folded corner. Its shadow falls on the page only, below and left of it.
 	ctx.saveGState()
-	ctx.setShadow(offset: CGSize(width: -6, height: 8), blur: 16, color: CGColor(gray: 0, alpha: 0.16))
+	ctx.addPath(pagePath())
+	ctx.clip()
+	setShadow(x: -8, down: 14, blur: 34, alpha: 0.42)
 	ctx.addPath(flapPath())
 	ctx.setFillColor(CGColor(gray: 0.98, alpha: 1))
 	ctx.fillPath()
@@ -129,11 +136,18 @@ func render (label: String, pixels: Int) -> CGImage {
 	let flapShade = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [ CGColor(gray: 0.90, alpha: 1), CGColor(gray: 1, alpha: 1) ] as CFArray, locations: [ 0, 1 ])!
 	ctx.drawLinearGradient(flapShade, start: CGPoint(x: page.maxX - fold, y: page.minY + fold), end: CGPoint(x: page.maxX - fold / 2, y: page.minY + fold / 2), options: [])
 	ctx.restoreGState()
+	ctx.saveGState()
+	ctx.addPath(flapPath())
+	ctx.setStrokeColor(CGColor(gray: 0, alpha: 0.12))
+	ctx.setLineWidth(2)
+	ctx.strokePath()
+	ctx.restoreGState()
 
-	// The cog: larger on small icons, where there is no label.
-	let showLabel = !label.isEmpty && pixels >= 64
-	let side: CGFloat = showLabel ? 384 : 480
-	let center = CGPoint(x: page.midX, y: showLabel ? 470 : 540)
+	// The cog, clear of the folded corner: larger when there is no label. Small
+	// icons have none, it would not be readable.
+	let showLabel = !label.isEmpty && pixels >= 128
+	let side: CGFloat = showLabel ? 300 : 410
+	let center = CGPoint(x: page.midX, y: showLabel ? 520 : 575)
 	ctx.saveGState()
 	ctx.translateBy(x: center.x - side / 2, y: center.y + side / 2)
 	ctx.scaleBy(x: 1, y: -1)
